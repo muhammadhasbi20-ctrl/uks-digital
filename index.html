@@ -1,0 +1,3082 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>UKS Digital | UPTD SDN 271 Mario</title>
+
+  <!-- PWA Manifest via Data URI (1 File Mandiri) -->
+  <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22UKS%20Digital%20Sekolah%22%2C%22short_name%22%3A%22UKS%20Digital%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23DCECE4%22%2C%22theme_color%22%3A%22%231D9A78%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20100%20100'%3E%3Crect%20width%3D'100'%20height%3D'100'%20rx%3D'24'%20fill%3D'%231D9A78'%2F%3E%3Cpath%20d%3D'M42%2025h16v17h17v16H58v17H42V58H25V42h17z'%20fill%3D'%23FFFFFF'%2F%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
+  <meta name="theme-color" content="#1D9A78" />
+
+  <!-- Google Fonts: Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            medteal: {
+              DEFAULT: '#1D9A78',
+              dark: '#157A5F',
+              light: '#24B48D',
+              soft: '#E6F5F0',
+            },
+            coral: {
+              DEFAULT: '#FF6B35',
+              soft: '#FFF0EA',
+            },
+            mintbg: '#DCECE4',
+            mintsurface: '#F4F9F6',
+            mintborder: '#E2EFE9',
+          },
+          boxShadow: {
+            app: '0 24px 60px rgba(21, 122, 95, 0.14)',
+            medcard: '0 10px 30px rgba(29, 154, 120, 0.07)',
+            float: '0 14px 28px rgba(29, 154, 120, 0.28)',
+            coral: '0 10px 24px rgba(255, 107, 53, 0.25)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- SheetJS (XLSX) untuk Template, Impor, dan Ekspor Excel -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <style>
+    /* Full-Page Override untuk Blogger tanpa edit XML */
+    #uks-root-wrapper {
+      position: fixed;
+      inset: 0;
+      z-index: 999999;
+      background-color: #DCECE4;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Custom Scrollbar Halus bernuansa Mint */
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(29, 154, 120, 0.2);
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(29, 154, 120, 0.4);
+    }
+
+    /* Efek Glassmorphism & Elevasi Medical UI */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+    }
+
+    .glass-modal {
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    /* Animasi Garis EKG / Heart Rate */
+    @keyframes pulseLine {
+      0% { stroke-dashoffset: 240; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .ekg-animate {
+      stroke-dasharray: 240;
+      animation: pulseLine 3.5s linear infinite;
+    }
+
+    /* Tata Letak Responsif Desktop vs Mobile */
+    .desktop-sidebar {
+      display: flex;
+    }
+    .desktop-right-panel {
+      display: flex;
+    }
+    .mobile-bottom-nav {
+      display: none;
+    }
+
+    @media (max-width: 1024px) {
+      .desktop-right-panel {
+        display: none;
+      }
+    }
+
+    @media (max-width: 768px) {
+      #uks-root-wrapper {
+        padding: 0;
+      }
+      .app-shell {
+        border-radius: 0 !important;
+        height: 100% !important;
+        max-height: 100% !important;
+      }
+      .desktop-sidebar {
+        display: none !important;
+      }
+      .mobile-bottom-nav {
+        display: flex !important;
+      }
+      .main-scroll-area {
+        padding-bottom: 96px !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ROOT CONTAINER FULL PAGE -->
+  <div id="uks-root-wrapper" class="p-0 md:p-4 lg:p-6">
+
+    <!-- ==================== 1. HALAMAN LOGIN ==================== -->
+    <div id="login-screen" class="w-full max-w-md mx-auto p-4 transition-all duration-300">
+      <div class="glass-panel rounded-[32px] shadow-app p-7 md:p-8 relative overflow-hidden">
+        <!-- Dekorasi Lingkaran Medis Latar -->
+        <div class="absolute -top-12 -right-12 w-40 h-40 rounded-full bg-medteal/10 pointer-events-none"></div>
+        <div class="absolute -bottom-12 -left-12 w-32 h-32 rounded-full bg-coral/15 pointer-events-none"></div>
+
+        <!-- Badge Mode Preview (Otomatis Hilang jika IS_PREVIEW = false) -->
+        <div id="preview-login-banner" class="hidden mb-5 bg-coral-soft border border-orange-200 text-orange-900 px-3.5 py-2 rounded-2xl text-xs font-semibold flex items-center justify-between">
+          <span class="flex items-center gap-1.5">
+            <i data-lucide="sparkles" class="w-4 h-4 text-coral"></i>
+            Mode Preview Aktif (Data Lokal)
+          </span>
+          <span class="bg-coral text-white px-2.5 py-0.5 rounded-full text-[10px] font-bold">DEMO</span>
+        </div>
+
+        <!-- Brand Logo -->
+        <div class="flex items-center gap-3.5 mb-6">
+          <div class="w-12 h-12 rounded-2xl bg-medteal flex items-center justify-center shadow-float text-white">
+            <i data-lucide="cross" class="w-7 h-7"></i>
+          </div>
+          <div>
+            <h1 class="text-xl font-extrabold text-slate-800 tracking-tight">UKS Digital</h1>
+            <p class="text-xs text-slate-500 font-medium">Unit Kesehatan Sekolah Terpadu</p>
+          </div>
+        </div>
+
+        <!-- Switch Role Tabs -->
+        <div class="grid grid-cols-2 gap-1.5 bg-mintsurface p-1.5 rounded-full mb-6 border border-mintborder">
+          <button type="button" id="tab-role-admin" onclick="switchLoginRole('admin')" class="py-2 px-4 rounded-full text-xs font-bold transition-all bg-medteal text-white shadow-sm">
+            Admin / Pembina
+          </button>
+          <button type="button" id="tab-role-petugas" onclick="switchLoginRole('petugas')" class="py-2 px-4 rounded-full text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+            Kader PMR / Petugas
+          </button>
+        </div>
+
+        <!-- Alert Error Login -->
+        <div id="login-error-box" class="hidden mb-4 bg-red-50 border border-red-200 text-red-700 px-4 py-2.5 rounded-2xl text-xs font-medium flex items-center gap-2">
+          <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+          <span id="login-error-msg">Kredensial tidak valid.</span>
+        </div>
+
+        <!-- Form Login -->
+        <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+          <div>
+            <label id="login-identifier-label" class="block text-xs font-bold text-slate-700 mb-1.5">Email Pembina UKS</label>
+            <div class="relative">
+              <input type="text" id="login-identifier" required placeholder="pembina@sekolah.sch.id"
+                class="w-full pl-10 pr-4 py-3 rounded-2xl bg-mintsurface border border-mintborder text-sm text-slate-800 focus:outline-none focus:border-medteal focus:bg-white transition-all" />
+              <i id="login-identifier-icon" data-lucide="mail" class="w-4 h-4 text-medteal absolute left-3.5 top-3.5"></i>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1.5">Kata Sandi</label>
+            <div class="relative">
+              <input type="password" id="login-password" required placeholder="••••••••"
+                class="w-full pl-10 pr-4 py-3 rounded-2xl bg-mintsurface border border-mintborder text-sm text-slate-800 focus:outline-none focus:border-medteal focus:bg-white transition-all" />
+              <i data-lucide="lock" class="w-4 h-4 text-medteal absolute left-3.5 top-3.5"></i>
+            </div>
+          </div>
+
+          <button type="submit" id="btn-login-submit"
+            class="w-full py-3.5 rounded-full bg-medteal hover:bg-medteal-dark text-white font-bold text-sm shadow-float transition-all flex items-center justify-center gap-2 mt-2">
+            <span>Masuk ke Sistem</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+        </form>
+
+        <!-- Quick Login Preview (Otomatis Hilang jika IS_PREVIEW = false) -->
+        <div id="preview-quick-login" class="hidden mt-6 pt-5 border-t border-mintborder">
+          <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider text-center mb-3">Akses Cepat Uji Coba</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="quickPreviewLogin('admin')"
+              class="py-2.5 px-3 rounded-2xl bg-coral hover:brightness-95 text-white font-bold text-xs shadow-coral transition-all flex items-center justify-center gap-1.5">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+              Demo Admin
+            </button>
+            <button type="button" onclick="quickPreviewLogin('petugas')"
+              class="py-2.5 px-3 rounded-2xl bg-medteal-soft hover:bg-emerald-100 text-medteal font-bold text-xs transition-all flex items-center justify-center gap-1.5">
+              <i data-lucide="user-check" class="w-4 h-4"></i>
+              Demo Kader PMR
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== 2. DASHBOARD UTAMA (3-KOLOM DESKTOP / BOTTOM NAV MOBILE) ==================== -->
+    <div id="main-app-shell" class="hidden app-shell w-full max-w-[1440px] h-full md:h-[92vh] bg-white md:rounded-[32px] shadow-app flex overflow-hidden relative">
+
+      <!-- KOLOM 1: LEFT SIDEBAR (MEDICAL EMERALD TEAL) -->
+      <aside class="desktop-sidebar w-[235px] shrink-0 bg-medteal text-white flex-col justify-between p-5 select-none">
+        <div>
+          <!-- Brand Header -->
+          <div class="flex items-center gap-3 px-2 pt-2 pb-8">
+            <div class="w-10 h-10 rounded-2xl bg-white text-medteal flex items-center justify-center font-extrabold shadow-md">
+              <svg viewBox="0 0 24 24" class="w-6 h-6 fill-current">
+                <path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6V3z"/>
+              </svg>
+            </div>
+            <div>
+              <span id="sidebar-app-name" class="font-extrabold text-lg tracking-tight block leading-none">UKS Digital</span>
+              <span id="sidebar-app-tagline" class="text-[11px] text-emerald-100 font-medium mt-1 block">Health Care School</span>
+            </div>
+          </div>
+
+          <!-- Menu Navigasi (Posisi & Struktur Dipertahankan 100%) -->
+          <nav class="space-y-2" id="desktop-nav-list">
+            <button onclick="navigateTo('dashboard')" data-nav="dashboard"
+              class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-bold transition-all bg-white text-medteal shadow-md">
+              <i data-lucide="home" class="w-4 h-4"></i>
+              <span>Dashboard</span>
+            </button>
+
+            <button onclick="navigateTo('kunjungan')" data-nav="kunjungan"
+              class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all text-white/85 hover:text-white hover:bg-white/15">
+              <i data-lucide="stethoscope" class="w-4 h-4"></i>
+              <span>Kunjungan UKS</span>
+            </button>
+
+            <button onclick="navigateTo('obat')" data-nav="obat"
+              class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all text-white/85 hover:text-white hover:bg-white/15">
+              <i data-lucide="pill" class="w-4 h-4"></i>
+              <span>Stok Obat & Alkes</span>
+            </button>
+
+            <button onclick="navigateTo('siswa')" data-nav="siswa"
+              class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all text-white/85 hover:text-white hover:bg-white/15">
+              <i data-lucide="heart" class="w-4 h-4"></i>
+              <span>Kesehatan Siswa</span>
+            </button>
+
+            <button onclick="navigateTo('petugas')" data-nav="petugas" id="nav-petugas-desktop"
+              class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all text-white/85 hover:text-white hover:bg-white/15">
+              <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+              <span>Jadwal & Petugas</span>
+            </button>
+
+            <button onclick="navigateTo('settingan')" data-nav="settingan" id="nav-settingan-desktop"
+              class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all text-white/85 hover:text-white hover:bg-white/15">
+              <i data-lucide="settings" class="w-4 h-4"></i>
+              <span>Settingan</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Bottom Status Box -->
+        <div class="bg-medteal-dark/60 rounded-2xl p-4 border border-white/15">
+          <div class="flex items-center justify-between text-xs mb-2">
+            <span class="flex items-center gap-1.5 text-emerald-50 font-medium">
+              <i data-lucide="activity" class="w-3.5 h-3.5 text-amber-300"></i>
+              Kesiapan Obat
+            </span>
+            <span id="sidebar-stock-percent" class="font-bold text-white">100%</span>
+          </div>
+          <div class="w-full h-1.5 bg-white/20 rounded-full overflow-hidden">
+            <div id="sidebar-stock-bar" class="h-full bg-white rounded-full transition-all duration-500" style="width: 100%"></div>
+          </div>
+          <button onclick="handleLogout()" class="mt-4 w-full py-2.5 rounded-xl bg-white/15 hover:bg-coral text-white text-xs font-bold transition-all flex items-center justify-center gap-1.5">
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            Keluar Sistem
+          </button>
+        </div>
+      </aside>
+
+      <!-- KOLOM 2: CENTER MAIN WORKSPACE (SOFT MINT OFF-WHITE #F4F9F6) -->
+      <main class="flex-1 flex flex-col h-full overflow-hidden bg-mintsurface md:rounded-l-[28px] md:-ml-2 z-10 shadow-[-8px_0_24px_rgba(0,0,0,0.03)]">
+        <!-- Top Header Bar (Search + Date Pill ala Referensi) -->
+        <header class="px-5 md:px-8 pt-6 pb-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
+          <!-- Search Bar Minimalis ala Referensi -->
+          <div class="flex items-center gap-3 flex-1 max-w-md">
+            <div class="relative w-full">
+              <i data-lucide="search" class="w-4 h-4 text-medteal absolute left-4 top-3"></i>
+              <input type="text" id="global-search-input" oninput="handleGlobalSearch(this.value)"
+                placeholder="Cari nama siswa, keluhan, atau obat..."
+                class="w-full bg-white/90 hover:bg-white focus:bg-white border border-mintborder focus:border-medteal/40 rounded-full pl-11 pr-4 py-2.5 text-xs md:text-sm text-slate-700 placeholder-slate-400 shadow-xs focus:outline-none transition-all" />
+            </div>
+          </div>
+
+          <!-- Status Pill Kanan Atas ala Referensi (Clock / Alert Pill) -->
+          <div class="flex items-center gap-2.5">
+            <span id="preview-header-badge" class="hidden px-3 py-1.5 rounded-full bg-coral-soft text-coral border border-orange-200 text-[11px] font-bold">
+              Mode Preview
+            </span>
+
+            <div class="bg-white text-slate-800 px-4 py-2 rounded-full shadow-medcard border border-mintborder flex items-center gap-2.5">
+              <div class="w-7 h-7 rounded-full bg-medteal text-white flex items-center justify-center shrink-0">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+              </div>
+              <div class="leading-tight pr-1">
+                <p class="text-[11px] font-extrabold text-slate-800" id="header-active-patients">0 Siswa Istirahat</p>
+                <p class="text-[10px] font-medium text-slate-400" id="header-today-date">Hari Ini</p>
+              </div>
+            </div>
+
+            <!-- Tombol Logout Mobile -->
+            <button onclick="handleLogout()" class="md:hidden p-2.5 rounded-full bg-white border border-mintborder text-slate-700 hover:bg-coral-soft hover:text-coral" title="Keluar">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </header>
+
+        <!-- Dynamic Content Scroll Container -->
+        <div id="main-content-area" class="main-scroll-area flex-1 overflow-y-auto custom-scroll px-5 md:px-8 pb-8 pt-2">
+          <!-- Konten dirender dinamis oleh JS sesuai menu aktif -->
+        </div>
+      </main>
+
+      <!-- KOLOM 3: RIGHT UTILITY PANEL (PURE WHITE #FFFFFF ALA REFERENSI) -->
+      <aside class="desktop-right-panel w-[310px] shrink-0 border-l border-mintborder bg-white p-6 flex-col justify-between overflow-y-auto custom-scroll">
+        <div>
+          <!-- Profil Pengguna Atas & Quick Add Button -->
+          <div class="flex items-center justify-between mb-5">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-full bg-medteal-soft text-medteal border-2 border-medteal/20 flex items-center justify-center font-extrabold text-sm shrink-0">
+                <i data-lucide="user-check" class="w-5 h-5"></i>
+              </div>
+              <div class="truncate">
+                <p id="right-user-name" class="text-sm font-extrabold text-slate-800 truncate">Petugas UKS</p>
+                <p id="right-user-role" class="text-[11px] font-medium text-slate-400 truncate">Administrator</p>
+              </div>
+            </div>
+
+            <button onclick="navigateTo('kunjungan'); openModal('modal-kunjungan')" title="Catat Kunjungan Cepat"
+              class="w-9 h-9 rounded-xl bg-medteal-soft hover:bg-medteal text-medteal hover:text-white flex items-center justify-center transition-all shrink-0">
+              <i data-lucide="plus" class="w-5 h-5"></i>
+            </button>
+          </div>
+
+          <!-- 4 Mini Vitals Metrics Row (Ala Blood | Height | Weight | Pressure di Referensi) -->
+          <div class="grid grid-cols-4 gap-1 py-3 px-2 rounded-2xl bg-mintsurface border border-mintborder text-center mb-6">
+            <div>
+              <p class="text-[10px] font-medium text-slate-400">Pasien</p>
+              <p id="right-metric-visits" class="text-xs font-extrabold text-slate-800 mt-0.5">0</p>
+            </div>
+            <div class="border-l border-mintborder">
+              <p class="text-[10px] font-medium text-slate-400">Istirahat</p>
+              <p id="right-metric-rest" class="text-xs font-extrabold text-coral mt-0.5">0</p>
+            </div>
+            <div class="border-l border-mintborder">
+              <p class="text-[10px] font-medium text-slate-400">Obat</p>
+              <p id="right-metric-meds" class="text-xs font-extrabold text-slate-800 mt-0.5">0</p>
+            </div>
+            <div class="border-l border-mintborder">
+              <p class="text-[10px] font-medium text-slate-400">Siswa</p>
+              <p id="right-metric-students" class="text-xs font-extrabold text-medteal mt-0.5">0</p>
+            </div>
+          </div>
+
+          <!-- Widget Kalender Bulanan & Jadwal Piket Aktif -->
+          <div class="mb-6">
+            <div class="flex items-center justify-between mb-3">
+              <h3 id="calendar-month-label" class="text-sm font-extrabold text-slate-800">Desember 2026</h3>
+              <span class="text-[10px] font-bold text-medteal bg-medteal-soft px-2.5 py-0.5 rounded-full">Jadwal Piket</span>
+            </div>
+
+            <div class="grid grid-cols-7 text-center text-[10px] font-bold text-slate-400 mb-1.5">
+              <span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span>
+            </div>
+            <div id="mini-calendar-grid" class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-slate-700 mb-4">
+              <!-- Diisi otomatis via JS -->
+            </div>
+
+            <!-- Kartu Piket Hari Ini (Solid Emerald Teal Card ala Kartu Dentist di Referensi) -->
+            <div class="bg-medteal text-white rounded-2xl p-4 shadow-float relative overflow-hidden">
+              <div class="flex items-center gap-3 pr-7">
+                <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                  <i data-lucide="shield-plus" class="w-5 h-5 text-white"></i>
+                </div>
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold truncate">Piket Hari Ini</p>
+                  <p id="today-piket-name" class="text-[11px] text-emerald-100 font-medium truncate mt-0.5">Kader PMR</p>
+                  <p id="today-piket-hours" class="text-[10px] text-emerald-200 mt-0.5">07.00 - 15.30 WITA</p>
+                </div>
+              </div>
+              <button onclick="navigateTo('kunjungan'); openModal('modal-kunjungan')" title="Input Pemeriksaan Baru"
+                class="absolute bottom-3 right-3 w-7 h-7 rounded-lg bg-white text-medteal flex items-center justify-center shadow-sm hover:scale-105 transition-transform">
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Top Keluhan / Obat Terpakai (Ala 'Your treatment' di Referensi) -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-extrabold text-slate-800">Keluhan Terbanyak</h3>
+              <i data-lucide="trending-up" class="w-4 h-4 text-medteal"></i>
+            </div>
+
+            <div id="top-complaints-list" class="space-y-2.5">
+              <!-- Diisi otomatis via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Footer Info -->
+        <div class="mt-6 pt-4 border-t border-mintborder text-center">
+          <p id="right-footer-text" class="text-[11px] text-slate-400 font-medium">UKS Digital v2.5 &bull; Supabase Ready</p>
+        </div>
+      </aside>
+
+      <!-- MOBILE FLOATING BOTTOM NAVIGATION BAR (Posisi & Item Dipertahankan 100%) -->
+      <nav class="mobile-bottom-nav fixed bottom-3 left-3 right-3 bg-medteal text-white rounded-full px-3 py-2 shadow-float items-center justify-around z-50">
+        <button onclick="navigateTo('dashboard')" data-mnav="dashboard" class="mnav-item flex flex-col items-center justify-center px-3 py-1.5 rounded-full bg-white text-medteal font-bold text-[10px] transition-all">
+          <i data-lucide="home" class="w-4 h-4 mb-0.5"></i>
+          <span>Home</span>
+        </button>
+        <button onclick="navigateTo('kunjungan')" data-mnav="kunjungan" class="mnav-item flex flex-col items-center justify-center px-3 py-1.5 rounded-full text-white/85 text-[10px] transition-all">
+          <i data-lucide="stethoscope" class="w-4 h-4 mb-0.5"></i>
+          <span>Pasien</span>
+        </button>
+        <button onclick="navigateTo('obat')" data-mnav="obat" class="mnav-item flex flex-col items-center justify-center px-3 py-1.5 rounded-full text-white/85 text-[10px] transition-all">
+          <i data-lucide="pill" class="w-4 h-4 mb-0.5"></i>
+          <span>Obat</span>
+        </button>
+        <button onclick="navigateTo('siswa')" data-mnav="siswa" class="mnav-item flex flex-col items-center justify-center px-3 py-1.5 rounded-full text-white/85 text-[10px] transition-all">
+          <i data-lucide="heart" class="w-4 h-4 mb-0.5"></i>
+          <span>Siswa</span>
+        </button>
+        <button onclick="navigateTo('petugas')" data-mnav="petugas" id="nav-petugas-mobile" class="mnav-item flex flex-col items-center justify-center px-3 py-1.5 rounded-full text-white/85 text-[10px] transition-all">
+          <i data-lucide="calendar-clock" class="w-4 h-4 mb-0.5"></i>
+          <span>Piket</span>
+        </button>
+        <button onclick="navigateTo('settingan')" data-mnav="settingan" id="nav-settingan-mobile" class="mnav-item flex flex-col items-center justify-center px-3 py-1.5 rounded-full text-white/85 text-[10px] transition-all">
+          <i data-lucide="settings" class="w-4 h-4 mb-0.5"></i>
+          <span>Setting</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- ==================== 3. MODALS CRUD (GLASSMORPHISM) ==================== -->
+    <!-- Modal Kunjungan UKS -->
+    <div id="modal-kunjungan" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[1000000] flex items-center justify-center p-4">
+      <div class="glass-modal w-full max-w-lg rounded-3xl shadow-2xl border border-white p-6 max-h-[90vh] overflow-y-auto custom-scroll">
+        <div class="flex items-center justify-between pb-4 border-b border-mintborder mb-4">
+          <h3 class="text-base font-extrabold text-slate-800">Catat Kunjungan & Pemeriksaan</h3>
+          <button onclick="closeModal('modal-kunjungan')" class="p-1.5 rounded-full hover:bg-mintsurface text-slate-500">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <form id="form-kunjungan" onsubmit="saveKunjungan(event)" class="space-y-3.5">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">NIS Siswa</label>
+              <input type="text" name="nis_siswa" required placeholder="Contoh: 2026001" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+              <input type="text" name="kelas" required placeholder="Contoh: XI IPA 2" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Siswa</label>
+            <input type="text" name="nama_siswa" required placeholder="Nama siswa yang diperiksa" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Keluhan Utama</label>
+              <input type="text" name="keluhan" required placeholder="Pusing, Demam, Luka..." class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Suhu / Tensi</label>
+              <input type="text" name="suhu_tensi" placeholder="37.5°C / 110/80" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Tindakan Pertolongan</label>
+            <input type="text" name="tindakan" required placeholder="Kompres hangat, istirahat 30 menit..." class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div class="col-span-2">
+              <label class="block text-xs font-bold text-slate-700 mb-1">Obat Diberikan</label>
+              <select name="obat_diberikan" id="select-obat-kunjungan" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white">
+                <option value="-">Tanpa Obat</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah</label>
+              <input type="number" name="jumlah_obat" min="0" value="0" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Status Akhir Pasien</label>
+            <select name="status_akhir" id="select-status-kunjungan" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white">
+              <option value="Istirahat di UKS">Istirahat di UKS</option>
+              <option value="Kembali ke Kelas">Kembali ke Kelas</option>
+              <option value="Pulang / Dijemput">Pulang / Dijemput Orang Tua</option>
+              <option value="Rujuk Puskesmas">Rujuk Puskesmas / RS</option>
+            </select>
+          </div>
+          <div class="pt-3 flex justify-end gap-2">
+            <button type="button" onclick="closeModal('modal-kunjungan')" class="px-4 py-2.5 rounded-full text-xs font-bold text-slate-600 hover:bg-mintsurface">Batal</button>
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-medteal text-white text-xs font-bold shadow-float hover:bg-medteal-dark">Simpan Rekam Kunjungan</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Stok Obat (Mendukung Tambah & Edit) -->
+    <div id="modal-obat" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[1000000] flex items-center justify-center p-4">
+      <div class="glass-modal w-full max-w-md rounded-3xl shadow-2xl border border-white p-6">
+        <div class="flex items-center justify-between pb-4 border-b border-mintborder mb-4">
+          <h3 id="modal-obat-title" class="text-base font-extrabold text-slate-800">Tambah Inventaris Obat</h3>
+          <button onclick="closeModal('modal-obat')" class="p-1.5 rounded-full hover:bg-mintsurface text-slate-500">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <form id="form-obat" onsubmit="saveObat(event)" class="space-y-3.5">
+          <input type="hidden" name="id" />
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Obat / Alat Kesehatan</label>
+            <input type="text" name="nama_obat" required placeholder="Paracetamol 500mg, Betadine..." class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kategori</label>
+              <select name="kategori" id="select-kategori-obat" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white">
+                <option value="Obat Bebas">Obat Bebas</option>
+                <option value="Antiseptik & P3K">Antiseptik & P3K</option>
+                <option value="Alat Medis">Alat Medis</option>
+                <option value="Vitamin & Suplemen">Vitamin & Suplemen</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Kedaluwarsa</label>
+              <input type="date" name="tgl_kadaluarsa" required class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Jumlah Stok</label>
+              <input type="number" name="stok" required min="0" value="10" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Satuan</label>
+              <input type="text" name="satuan" required placeholder="Strip, Botol, Kotak, Pcs" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+            </div>
+          </div>
+          <div class="pt-3 flex justify-end gap-2">
+            <button type="button" onclick="closeModal('modal-obat')" class="px-4 py-2.5 rounded-full text-xs font-bold text-slate-600 hover:bg-mintsurface">Batal</button>
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-medteal text-white text-xs font-bold shadow-float hover:bg-medteal-dark">Simpan Obat</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Kesehatan Siswa (Mendukung Tambah & Edit) -->
+    <div id="modal-siswa" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[1000000] flex items-center justify-center p-4">
+      <div class="glass-modal w-full max-w-md rounded-3xl shadow-2xl border border-white p-6">
+        <div class="flex items-center justify-between pb-4 border-b border-mintborder mb-4">
+          <h3 id="modal-siswa-title" class="text-base font-extrabold text-slate-800">Profil Kesehatan Siswa</h3>
+          <button onclick="closeModal('modal-siswa')" class="p-1.5 rounded-full hover:bg-mintsurface text-slate-500">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <form id="form-siswa" onsubmit="saveSiswa(event)" class="space-y-3.5">
+          <input type="hidden" name="id" />
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">NIS</label>
+              <input type="text" name="nis" required placeholder="2026001" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kelas</label>
+              <input type="text" name="kelas" required placeholder="X Merdeka 1" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Siswa</label>
+            <input type="text" name="nama_siswa" required placeholder="Nama lengkap" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+          </div>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Gol. Darah</label>
+              <select name="golongan_darah" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white">
+                <option value="A">A</option>
+                <option value="B">B</option>
+                <option value="AB">AB</option>
+                <option value="O">O</option>
+                <option value="-">Belum Tahu</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Tinggi (cm)</label>
+              <input type="number" name="tinggi_badan" required min="80" max="220" placeholder="165" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Berat (kg)</label>
+              <input type="number" name="berat_badan" required min="20" max="150" placeholder="55" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Riwayat Alergi / Penyakit Bawaan</label>
+            <input type="text" name="alergi" placeholder="Tidak ada / Alergi Amoxicillin / Asma" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+          </div>
+          <div class="pt-3 flex justify-end gap-2">
+            <button type="button" onclick="closeModal('modal-siswa')" class="px-4 py-2.5 rounded-full text-xs font-bold text-slate-600 hover:bg-mintsurface">Batal</button>
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-medteal text-white text-xs font-bold shadow-float hover:bg-medteal-dark">Simpan Data Siswa</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Petugas / Kader PMR (Admin Only) -->
+    <div id="modal-petugas" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[1000000] flex items-center justify-center p-4">
+      <div class="glass-modal w-full max-w-md rounded-3xl shadow-2xl border border-white p-6">
+        <div class="flex items-center justify-between pb-4 border-b border-mintborder mb-4">
+          <h3 class="text-base font-extrabold text-slate-800">Tambah Akun Kader PMR / Petugas</h3>
+          <button onclick="closeModal('modal-petugas')" class="p-1.5 rounded-full hover:bg-mintsurface text-slate-500">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+        <form id="form-petugas" onsubmit="savePetugas(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Kader</label>
+            <input type="text" name="nama_lengkap" required placeholder="Contoh: Nabila Putri" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Username / NIS Login</label>
+              <input type="text" name="username" required placeholder="kader_nabila" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Password Login</label>
+              <input type="text" name="password" required placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Kelas / Jabatan</label>
+              <input type="text" name="kelas_jabatan" required placeholder="XI MIPA 1 - Ketua PMR" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Hari Piket</label>
+              <select name="hari_piket" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white">
+                <option value="Senin">Senin</option>
+                <option value="Selasa">Selasa</option>
+                <option value="Rabu">Rabu</option>
+                <option value="Kamis">Kamis</option>
+                <option value="Jumat">Jumat</option>
+                <option value="Sabtu">Sabtu</option>
+              </select>
+            </div>
+          </div>
+          <div class="pt-3 flex justify-end gap-2">
+            <button type="button" onclick="closeModal('modal-petugas')" class="px-4 py-2.5 rounded-full text-xs font-bold text-slate-600 hover:bg-mintsurface">Batal</button>
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-medteal text-white text-xs font-bold shadow-float hover:bg-medteal-dark">Simpan Petugas</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-box" class="hidden fixed top-5 right-5 z-[1000001] bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl text-xs font-semibold flex items-center gap-2.5">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+      <span id="toast-message">Berhasil disimpan</span>
+    </div>
+
+  </div>
+
+  <!-- ==================== SCRIPT UTAMA & INTEGRASI SUPABASE ==================== -->
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js/+esm';
+
+    // KONFIGURASI APLIKASI
+    const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY agar mode preview & data dummy hilang dan terhubung 100% ke Supabase
+    const SUPABASE_URL = "https://lqwhxytkpbooferqsdcr.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_Xn5J1W2OeXV5vjSeJrtPog_CFF6UJ_9";
+
+    // Inisialisasi Supabase hanya saat Mode Produksi (IS_PREVIEW = false)
+    const supabase = (!IS_PREVIEW && SUPABASE_URL.startsWith('http'))
+      ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    // Utilitas Sanitasi HTML (Keamanan XSS pada Data Input & Impor Excel)
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // Registrasi Service Worker PWA via Blob (1 File Mandiri)
+    if ('serviceWorker' in navigator) {
+      const swCode = `
+        self.addEventListener('install', (e) => self.skipWaiting());
+        self.addEventListener('activate', (e) => e.waitUntil(clients.claim()));
+        self.addEventListener('fetch', (e) => {
+          e.respondWith(fetch(e.request).catch(() => new Response('Offline UKS Digital')));
+        });
+      `;
+      const swBlob = new Blob([swCode], { type: 'application/javascript' });
+      const swUrl = URL.createObjectURL(swBlob);
+      navigator.serviceWorker.register(swUrl).catch(() => {});
+    }
+
+    // State Aplikasi
+    let currentUser = null; // { role: 'admin' | 'petugas', name: string, subtitle: string }
+    let selectedLoginRole = 'admin';
+    let currentTab = 'dashboard';
+    let searchQuery = '';
+    let filterStatusKunjungan = 'ALL';
+    let filterObatMenipisOnly = false;
+    let chartPeriodMode = 'year'; // 'year' | 'week'
+
+    // Pengaturan Aplikasi UKS (Default menggunakan Palet Emerald Teal & Coral Orange dari Medical Dashboard Inspiration)
+    const defaultSettings = {
+      nama_aplikasi: 'UKS Digital',
+      tagline_sidebar: 'Health Care School',
+      nama_sekolah: 'SMA Negeri 1 Harapan Bangsa',
+      slogan_uks: 'Unit Kesehatan Sekolah Terpadu',
+      nama_pembina: 'Dr. Hendra Wijaya',
+      jabatan_admin: 'Pembina UKS (Admin)',
+      batas_stok_menipis: 5,
+      jam_operasional: '07.00 - 15.30 WITA',
+      kategori_obat_list: 'Obat Bebas, Antiseptik & P3K, Alat Medis, Vitamin & Suplemen',
+      status_pasien_list: 'Istirahat di UKS, Kembali ke Kelas, Pulang / Dijemput, Rujuk Puskesmas',
+      warna_utama: '#1D9A78',
+      warna_aksen: '#FF6B35',
+      teks_footer: 'UKS Digital v2.5 • Supabase Ready'
+    };
+
+    let appSettings = (() => {
+      try {
+        const saved = localStorage.getItem('uks_digital_settings_v2');
+        return saved ? { ...defaultSettings, ...JSON.parse(saved) } : { ...defaultSettings };
+      } catch {
+        return { ...defaultSettings };
+      }
+    })();
+
+    function applyDynamicThemeAndBranding() {
+      let dynamicStyleEl = document.getElementById('uks-dynamic-theme-style');
+      if (!dynamicStyleEl) {
+        dynamicStyleEl = document.createElement('style');
+        dynamicStyleEl.id = 'uks-dynamic-theme-style';
+        document.head.appendChild(dynamicStyleEl);
+      }
+      const primary = appSettings.warna_utama || '#1D9A78';
+      const accent = appSettings.warna_aksen || '#FF6B35';
+      dynamicStyleEl.textContent = `
+        .bg-medteal { background-color: ${primary} !important; }
+        .text-medteal { color: ${primary} !important; }
+        .border-medteal { border-color: ${primary} !important; }
+        .bg-coral { background-color: ${accent} !important; }
+        .text-coral { color: ${accent} !important; }
+      `;
+
+      const loginTitle = document.querySelector('#login-screen h1');
+      const loginSub = document.querySelector('#login-screen p');
+      if (loginTitle) loginTitle.textContent = appSettings.nama_aplikasi;
+      if (loginSub) loginSub.textContent = appSettings.slogan_uks;
+
+      const sbName = document.getElementById('sidebar-app-name');
+      const sbTag = document.getElementById('sidebar-app-tagline');
+      const ftText = document.getElementById('right-footer-text');
+      const piketHours = document.getElementById('today-piket-hours');
+      if (sbName) sbName.textContent = appSettings.nama_aplikasi;
+      if (sbTag) sbTag.textContent = appSettings.tagline_sidebar;
+      if (ftText) ftText.textContent = appSettings.teks_footer;
+      if (piketHours) piketHours.textContent = appSettings.jam_operasional;
+
+      if (currentUser && currentUser.role === 'admin') {
+        currentUser.name = appSettings.nama_pembina;
+        currentUser.subtitle = appSettings.jabatan_admin;
+        const rightName = document.getElementById('right-user-name');
+        const rightRole = document.getElementById('right-user-role');
+        if (rightName) rightName.textContent = currentUser.name;
+        if (rightRole) rightRole.textContent = currentUser.subtitle;
+      }
+    }
+
+    // Data Dummy Minimalis (HANYA diisi saat IS_PREVIEW = true)
+    let dbState = IS_PREVIEW ? {
+      kunjungan_uks: [
+        {
+          id: 'prev-k1',
+          tanggal: new Date().toISOString(),
+          nis_siswa: '2026101',
+          nama_siswa: 'Ahmad Fauzan',
+          kelas: 'XI IPA 1',
+          keluhan: 'Pusing & Demam Ringan',
+          suhu_tensi: '37.8°C / 110/75',
+          tindakan: 'Kompres hangat & istirahat berbaring',
+          obat_diberikan: 'Paracetamol 500mg',
+          jumlah_obat: 1,
+          status_akhir: 'Istirahat di UKS',
+          petugas_pencatat: 'Nabila Putri'
+        },
+        {
+          id: 'prev-k2',
+          tanggal: new Date(Date.now() - 3600000 * 3).toISOString(),
+          nis_siswa: '2026142',
+          nama_siswa: 'Siti Rahmawati',
+          kelas: 'X Merdeka 3',
+          keluhan: 'Luka lecet saat olahraga',
+          suhu_tensi: '36.6°C / 115/80',
+          tindakan: 'Pembersihan luka antiseptik & plester',
+          obat_diberikan: 'Povidone Iodine 30ml',
+          jumlah_obat: 1,
+          status_akhir: 'Kembali ke Kelas',
+          petugas_pencatat: 'Pembina UKS'
+        }
+      ],
+      stok_obat: [
+        {
+          id: 'prev-o1',
+          nama_obat: 'Paracetamol 500mg',
+          kategori: 'Obat Bebas',
+          stok: 24,
+          satuan: 'Strip',
+          tgl_kadaluarsa: '2027-08-15'
+        },
+        {
+          id: 'prev-o2',
+          nama_obat: 'Povidone Iodine 30ml',
+          kategori: 'Antiseptik & P3K',
+          stok: 4,
+          satuan: 'Botol',
+          tgl_kadaluarsa: '2027-03-20'
+        }
+      ],
+      siswa_kesehatan: [
+        {
+          id: 'prev-s1',
+          nis: '2026101',
+          nama_siswa: 'Ahmad Fauzan',
+          kelas: 'XI IPA 1',
+          golongan_darah: 'O',
+          alergi: 'Tidak ada',
+          tinggi_badan: 170,
+          berat_badan: 62
+        },
+        {
+          id: 'prev-s2',
+          nis: '2026142',
+          nama_siswa: 'Siti Rahmawati',
+          kelas: 'X Merdeka 3',
+          golongan_darah: 'A',
+          alergi: 'Alergi Debu / Dingin',
+          tinggi_badan: 158,
+          berat_badan: 49
+        }
+      ],
+      petugas_uks: [
+        {
+          id: 'prev-p1',
+          username: 'kader_nabila',
+          password: '123',
+          nama_lengkap: 'Nabila Putri',
+          kelas_jabatan: 'XI IPA 2 - Ketua PMR',
+          hari_piket: 'Senin'
+        },
+        {
+          id: 'prev-p2',
+          username: 'kader_rizky',
+          password: '123',
+          nama_lengkap: 'Rizky Pratama',
+          kelas_jabatan: 'XI IPS 1 - Anggota PMR',
+          hari_piket: 'Selasa'
+        }
+      ]
+    } : {
+      kunjungan_uks: [],
+      stok_obat: [],
+      siswa_kesehatan: [],
+      petugas_uks: []
+    };
+
+    // =========================================================================
+    // INISIALISASI HALAMAN & MODE PREVIEW VS PRODUKSI
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      applyDynamicThemeAndBranding();
+      lucide.createIcons();
+      setupCalendarWidget();
+
+      if (IS_PREVIEW) {
+        document.getElementById('preview-login-banner').classList.remove('hidden');
+        document.getElementById('preview-quick-login').classList.remove('hidden');
+        document.getElementById('preview-header-badge').classList.remove('hidden');
+      } else {
+        try {
+          const { data: { session } } = await supabase.auth.getSession();
+          if (session && session.user) {
+            currentUser = {
+              role: 'admin',
+              name: appSettings.nama_pembina,
+              subtitle: appSettings.jabatan_admin
+            };
+            enterDashboard();
+            return;
+          }
+          const savedPetugas = sessionStorage.getItem('uks_petugas_session');
+          if (savedPetugas) {
+            currentUser = JSON.parse(savedPetugas);
+            enterDashboard();
+          }
+        } catch (err) {
+          console.error('Session check error:', err);
+        }
+      }
+    });
+
+    // =========================================================================
+    // SISTEM AUTENTIKASI HYBRID (ADMIN VIA SUPABASE AUTH, KADER VIA TABEL)
+    // =========================================================================
+    window.switchLoginRole = (role) => {
+      selectedLoginRole = role;
+      const tabAdmin = document.getElementById('tab-role-admin');
+      const tabPetugas = document.getElementById('tab-role-petugas');
+      const label = document.getElementById('login-identifier-label');
+      const input = document.getElementById('login-identifier');
+      const icon = document.getElementById('login-identifier-icon');
+
+      document.getElementById('login-error-box').classList.add('hidden');
+
+      if (role === 'admin') {
+        tabAdmin.className = 'py-2 px-4 rounded-full text-xs font-bold transition-all bg-medteal text-white shadow-sm';
+        tabPetugas.className = 'py-2 px-4 rounded-full text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+        label.textContent = 'Email Pembina UKS';
+        input.type = 'email';
+        input.placeholder = 'pembina@sekolah.sch.id';
+        icon.setAttribute('data-lucide', 'mail');
+      } else {
+        tabPetugas.className = 'py-2 px-4 rounded-full text-xs font-bold transition-all bg-medteal text-white shadow-sm';
+        tabAdmin.className = 'py-2 px-4 rounded-full text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+        label.textContent = 'Username / NIS Kader PMR';
+        input.type = 'text';
+        input.placeholder = 'Masukkan username kader';
+        icon.setAttribute('data-lucide', 'user');
+      }
+      lucide.createIcons();
+    };
+
+    window.quickPreviewLogin = (role) => {
+      if (!IS_PREVIEW) return;
+      if (role === 'admin') {
+        currentUser = { role: 'admin', name: appSettings.nama_pembina, subtitle: appSettings.jabatan_admin };
+      } else {
+        currentUser = { role: 'petugas', name: 'Nabila Putri', subtitle: 'Kader PMR (Piket)' };
+      }
+      enterDashboard();
+    };
+
+    window.handleLoginSubmit = async (e) => {
+      e.preventDefault();
+      const identifier = document.getElementById('login-identifier').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errBox = document.getElementById('login-error-box');
+      const errMsg = document.getElementById('login-error-msg');
+      const btnSubmit = document.getElementById('btn-login-submit');
+
+      errBox.classList.add('hidden');
+      btnSubmit.disabled = true;
+      btnSubmit.innerHTML = '<span>Memverifikasi...</span>';
+
+      try {
+        if (IS_PREVIEW) {
+          if (selectedLoginRole === 'admin') {
+            currentUser = { role: 'admin', name: appSettings.nama_pembina, subtitle: appSettings.jabatan_admin };
+          } else {
+            const found = dbState.petugas_uks.find(p => p.username === identifier && p.password === password);
+            if (!found) throw new Error('Username atau password kader salah (Demo: kader_nabila / 123)');
+            currentUser = { role: 'petugas', name: found.nama_lengkap, subtitle: found.kelas_jabatan };
+          }
+          enterDashboard();
+        } else {
+          if (selectedLoginRole === 'admin') {
+            const { data, error } = await supabase.auth.signInWithPassword({
+              email: identifier,
+              password: password
+            });
+            if (error) throw new Error(error.message || 'Email atau password Admin salah.');
+            currentUser = {
+              role: 'admin',
+              name: appSettings.nama_pembina || data.user.email.split('@')[0],
+              subtitle: appSettings.jabatan_admin
+            };
+          } else {
+            const { data, error } = await supabase
+              .from('petugas_uks')
+              .select('*')
+              .eq('username', identifier)
+              .eq('password', password)
+              .maybeSingle();
+
+            if (error) throw new Error('Gagal terhubung ke database petugas.');
+            if (!data) throw new Error('Username atau password Kader PMR tidak ditemukan.');
+
+            currentUser = {
+              role: 'petugas',
+              name: data.nama_lengkap,
+              subtitle: data.kelas_jabatan || 'Kader PMR'
+            };
+            sessionStorage.setItem('uks_petugas_session', JSON.stringify(currentUser));
+          }
+          enterDashboard();
+        }
+      } catch (err) {
+        errMsg.textContent = err.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btnSubmit.disabled = false;
+        btnSubmit.innerHTML = '<span>Masuk ke Sistem</span><i data-lucide="arrow-right" class="w-4 h-4"></i>';
+        lucide.createIcons();
+      }
+    };
+
+    window.handleLogout = async () => {
+      if (!IS_PREVIEW && supabase) {
+        await supabase.auth.signOut();
+        sessionStorage.removeItem('uks_petugas_session');
+      }
+      currentUser = null;
+      document.getElementById('main-app-shell').classList.add('hidden');
+      document.getElementById('login-screen').classList.remove('hidden');
+      document.getElementById('login-form').reset();
+    };
+
+    async function enterDashboard() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('main-app-shell').classList.remove('hidden');
+
+      document.getElementById('right-user-name').textContent = currentUser.name;
+      document.getElementById('right-user-role').textContent = currentUser.subtitle;
+      applyDynamicThemeAndBranding();
+
+      const navPetugasD = document.getElementById('nav-petugas-desktop');
+      const navPetugasM = document.getElementById('nav-petugas-mobile');
+      const navSettingD = document.getElementById('nav-settingan-desktop');
+      const navSettingM = document.getElementById('nav-settingan-mobile');
+      if (currentUser.role !== 'admin') {
+        navPetugasD.classList.add('hidden');
+        navPetugasM.classList.add('hidden');
+        navSettingD.classList.add('hidden');
+        navSettingM.classList.add('hidden');
+      } else {
+        navPetugasD.classList.remove('hidden');
+        navPetugasM.classList.remove('hidden');
+        navSettingD.classList.remove('hidden');
+        navSettingM.classList.remove('hidden');
+      }
+
+      if (!IS_PREVIEW) {
+        await fetchAllSupabaseData();
+      }
+      updateSummaryWidgets();
+      navigateTo('dashboard');
+    }
+
+    // =========================================================================
+    // PENGAMBILAN DATA REAL-TIME DARI SUPABASE (SAAT IS_PREVIEW = false)
+    // =========================================================================
+    async function fetchAllSupabaseData() {
+      try {
+        const [resKunjungan, resObat, resSiswa, resPetugas] = await Promise.all([
+          supabase.from('kunjungan_uks').select('*').order('tanggal', { ascending: false }),
+          supabase.from('stok_obat').select('*').order('nama_obat', { ascending: true }),
+          supabase.from('siswa_kesehatan').select('*').order('nama_siswa', { ascending: true }),
+          supabase.from('petugas_uks').select('*').order('hari_piket', { ascending: true })
+        ]);
+
+        if (resKunjungan.data) dbState.kunjungan_uks = resKunjungan.data;
+        if (resObat.data) dbState.stok_obat = resObat.data;
+        if (resSiswa.data) dbState.siswa_kesehatan = resSiswa.data;
+        if (resPetugas.data) dbState.petugas_uks = resPetugas.data;
+      } catch (err) {
+        showToast('Gagal memuat sebagian data dari Supabase');
+      }
+    }
+
+    // =========================================================================
+    // NAVIGASI & RENDER HALAMAN
+    // =========================================================================
+    window.navigateTo = (tabName) => {
+      currentTab = tabName;
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        if (btn.dataset.nav === tabName) {
+          btn.className = 'nav-item w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-bold transition-all bg-white text-medteal shadow-md';
+        } else {
+          btn.className = 'nav-item w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all text-white/85 hover:text-white hover:bg-white/15';
+        }
+      });
+
+      document.querySelectorAll('.mnav-item').forEach(btn => {
+        if (btn.dataset.mnav === tabName) {
+          btn.className = 'mnav-item flex flex-col items-center justify-center px-3 py-1.5 rounded-full bg-white text-medteal font-bold text-[10px] transition-all';
+        } else {
+          btn.className = 'mnav-item flex flex-col items-center justify-center px-3 py-1.5 rounded-full text-white/85 text-[10px] transition-all';
+        }
+      });
+
+      renderCurrentView();
+    };
+
+    window.handleGlobalSearch = (val) => {
+      searchQuery = val.toLowerCase().trim();
+      renderCurrentView();
+    };
+
+    window.setChartPeriodMode = (mode) => {
+      chartPeriodMode = mode;
+      renderCurrentView();
+    };
+
+    function renderCurrentView() {
+      const container = document.getElementById('main-content-area');
+      if (currentTab === 'dashboard') {
+        container.innerHTML = renderDashboardHTML();
+      } else if (currentTab === 'kunjungan') {
+        container.innerHTML = renderKunjunganHTML();
+      } else if (currentTab === 'obat') {
+        container.innerHTML = renderObatHTML();
+      } else if (currentTab === 'siswa') {
+        container.innerHTML = renderSiswaHTML();
+      } else if (currentTab === 'petugas') {
+        container.innerHTML = renderPetugasHTML();
+      } else if (currentTab === 'settingan') {
+        container.innerHTML = renderSettinganHTML();
+      }
+      lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 1: DASHBOARD OVERVIEW (INSPIRED BY MEDICAL DASHBOARD REFERENCE)
+    // -------------------------------------------------------------------------
+    function renderDashboardHTML() {
+      const totalKunjungan = dbState.kunjungan_uks.length;
+      const todayStr = new Date().toISOString().slice(0, 10);
+      const kunjunganHariIni = dbState.kunjungan_uks.filter(k => (k.tanggal || '').slice(0, 10) === todayStr).length;
+      const batasStok = Number(appSettings.batas_stok_menipis) || 5;
+      const stokMenipis = dbState.stok_obat.filter(o => Number(o.stok) <= batasStok).length;
+      const totalSiswa = dbState.siswa_kesehatan.length;
+      const recentVisits = dbState.kunjungan_uks.slice(0, 4);
+
+      // Hitung Data Grafik Bulanan (Jan - Des) dari dbState.kunjungan_uks
+      const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const monthlyCounts = new Array(12).fill(0);
+      dbState.kunjungan_uks.forEach(k => {
+        const d = new Date(k.tanggal);
+        if (!isNaN(d.getTime())) {
+          monthlyCounts[d.getMonth()] += 1;
+        }
+      });
+
+      // Hitung Data Aktivitas Mingguan (Sen - Min) dari dbState.kunjungan_uks
+      const dayLabels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+      const weeklyCounts = new Array(7).fill(0);
+      dbState.kunjungan_uks.forEach(k => {
+        const d = new Date(k.tanggal);
+        if (!isNaN(d.getTime())) {
+          const jsDay = d.getDay(); // 0=Min, 1=Sen ... 6=Sab
+          const idx = jsDay === 0 ? 6 : jsDay - 1;
+          weeklyCounts[idx] += 1;
+        }
+      });
+      const todayDayIdx = (() => {
+        const jsDay = new Date().getDay();
+        return jsDay === 0 ? 6 : jsDay - 1;
+      })();
+      const maxWeekly = Math.max(1, ...weeklyCounts);
+
+      // Bangun Koordinat Kurva Smooth SVG untuk Grafik Kesehatan Sekolah
+      const chartSeries = chartPeriodMode === 'year' ? monthlyCounts : weeklyCounts;
+      const chartLabels = chartPeriodMode === 'year' ? monthLabels : dayLabels;
+      const maxSeries = Math.max(4, ...chartSeries);
+      const svgW = 540;
+      const svgH = 120;
+      const padX = 18;
+      const padY = 18;
+      const stepX = (svgW - padX * 2) / Math.max(1, chartSeries.length - 1);
+
+      const points = chartSeries.map((val, idx) => {
+        const x = padX + idx * stepX;
+        const y = svgH - padY - ((val / maxSeries) * (svgH - padY * 2));
+        return { x, y, val, label: chartLabels[idx] };
+      });
+
+      // Buat Cubic Bezier Smooth Path
+      let smoothPath = '';
+      if (points.length > 0) {
+        smoothPath = `M ${points[0].x},${points[0].y}`;
+        for (let i = 0; i < points.length - 1; i++) {
+          const p0 = points[i];
+          const p1 = points[i + 1];
+          const cpX = (p0.x + p1.x) / 2;
+          smoothPath += ` C ${cpX},${p0.y} ${cpX},${p1.y} ${p1.x},${p1.y}`;
+        }
+      }
+      const areaPath = points.length > 0
+        ? `${smoothPath} L ${points[points.length - 1].x},${svgH - 6} L ${points[0].x},${svgH - 6} Z`
+        : '';
+
+      // Titik puncak untuk floating tooltip ala '10th of August' di referensi
+      let peakPoint = points[0] || { x: 100, y: 60, val: 0, label: '-' };
+      points.forEach(pt => {
+        if (pt.val >= peakPoint.val) peakPoint = pt;
+      });
+
+      return `
+        <div class="space-y-5">
+          <!-- Baris Judul & Tombol Aksi Cepat -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl md:text-2xl font-extrabold text-slate-800 tracking-tight">${escapeHTML(appSettings.nama_sekolah)}</h2>
+              <p class="text-xs text-slate-400 font-medium mt-0.5">Pemantauan Layanan Kesehatan & Pertolongan Pertama (${escapeHTML(appSettings.jam_operasional)})</p>
+            </div>
+            <button onclick="navigateTo('kunjungan'); openModal('modal-kunjungan')" class="px-4 py-2.5 rounded-full bg-medteal text-white text-xs font-bold shadow-float hover:bg-medteal-dark transition-all flex items-center gap-1.5">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              Catat Pasien Baru
+            </button>
+          </div>
+
+          <!-- 1. HERO PROMO / STATUS BANNER CARD (Ala Kartu Putih Lungs Examination di Referensi) -->
+          <div class="bg-white rounded-[26px] p-6 md:px-7 md:py-6 shadow-medcard border border-mintborder flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+            <div class="flex-1 text-center md:text-left z-10">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-medteal-soft text-medteal text-[11px] font-bold mb-2.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-medteal animate-ping"></span>
+                <span>Layanan UKS Aktif &amp; Terpantau</span>
+              </div>
+              <h3 class="text-lg md:text-[21px] font-extrabold text-slate-800 leading-snug">
+                Rekap <span class="text-medteal">${totalKunjungan} Pemeriksaan</span> &amp; <span class="text-coral">${stokMenipis} Obat</span> Perlu Restok
+              </h3>
+              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed max-w-lg">
+                Sistem informasi terpadu meliputi pemeriksaan fisik, pemberian obat P3K, pemantauan BMI siswa, dan jadwal piket kader PMR.
+              </p>
+              <div class="mt-3.5 flex flex-wrap items-center justify-center md:justify-start gap-3">
+                <button onclick="navigateTo('kunjungan')" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-medteal hover:text-medteal-dark">
+                  <span>Buka rekam medis siswa</span>
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+                <span class="text-slate-300">|</span>
+                <button onclick="navigateTo('obat')" class="inline-flex items-center gap-1.5 text-xs font-bold text-coral hover:underline">
+                  <span>Cek inventaris obat (${dbState.stok_obat.length} item)</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Ilustrasi Medis Modern Emerald & Coral ala Gambar Referensi -->
+            <div class="w-44 h-32 shrink-0 relative flex items-center justify-center">
+              <div class="w-36 h-36 rounded-full bg-medteal-soft/90 absolute -bottom-6"></div>
+              <svg viewBox="0 0 180 130" class="w-full h-full relative z-10">
+                <!-- Stetoskop & Ikon Medis Vector Modern -->
+                <path d="M55 25 v35 a25 25 0 0 0 50 0 v-35" fill="none" stroke="#1D9A78" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="55" cy="22" r="5" fill="#1E293B"/>
+                <circle cx="105" cy="22" r="5" fill="#1E293B"/>
+                <path d="M80 85 v18 a15 15 0 0 0 30 0 v-12" fill="none" stroke="#1D9A78" stroke-width="5" stroke-linecap="round"/>
+                <circle cx="110" cy="86" r="10" fill="#FF6B35"/>
+                <circle cx="110" cy="86" r="4" fill="#FFFFFF"/>
+                <!-- Kapsul & Cross Coral -->
+                <rect x="24" y="68" width="26" height="44" rx="13" transform="rotate(-25 37 90)" fill="#FF6B35"/>
+                <path d="M27 83 L48 73 L53 85 C56 92 52 100 45 103 C38 106 30 102 27 95 Z" fill="#FFFFFF" opacity="0.9"/>
+                <rect x="132" y="32" width="28" height="28" rx="9" fill="#1D9A78"/>
+                <path d="M144 39h4v5h5v4h-5v5h-4v-5h-5v-4h5z" fill="#FFFFFF"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 2. STATISTICS OF SCHOOL HEALTH CARD (Grafik Kurva Mulus ala Referensi) -->
+          <div class="bg-white rounded-[26px] p-6 shadow-medcard border border-mintborder">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-800">Statistik Kunjungan Kesehatan</h3>
+                <p class="text-[11px] text-slate-400 font-medium">Tren pemeriksaan siswa UKS berdasarkan catatan real-time</p>
+              </div>
+              <div class="flex items-center gap-1.5 bg-mintsurface p-1 rounded-full border border-mintborder">
+                <button type="button" onclick="setChartPeriodMode('year')"
+                  class="px-3.5 py-1 rounded-full text-[11px] font-bold transition-all ${chartPeriodMode === 'year' ? 'bg-medteal text-white shadow-xs' : 'text-slate-500 hover:text-slate-800'}">
+                  Tahunan
+                </button>
+                <button type="button" onclick="setChartPeriodMode('week')"
+                  class="px-3.5 py-1 rounded-full text-[11px] font-bold transition-all ${chartPeriodMode === 'week' ? 'bg-medteal text-white shadow-xs' : 'text-slate-500 hover:text-slate-800'}">
+                  Mingguan
+                </button>
+              </div>
+            </div>
+
+            <div class="relative w-full overflow-hidden">
+              <svg viewBox="0 0 ${svgW} ${svgH + 22}" class="w-full h-36 md:h-40 overflow-visible">
+                <defs>
+                  <linearGradient id="medChartGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#1D9A78" stop-opacity="0.22"/>
+                    <stop offset="100%" stop-color="#1D9A78" stop-opacity="0.0"/>
+                  </linearGradient>
+                </defs>
+
+                <!-- Grid Garis Horizontal Tipis -->
+                <line x1="${padX}" y1="20" x2="${svgW - padX}" y2="20" stroke="#F1F5F9" stroke-width="1"/>
+                <line x1="${padX}" y1="65" x2="${svgW - padX}" y2="65" stroke="#F1F5F9" stroke-width="1"/>
+                <line x1="${padX}" y1="110" x2="${svgW - padX}" y2="110" stroke="#F1F5F9" stroke-width="1"/>
+
+                <!-- Area Fill & Kurva Utama -->
+                <path d="${areaPath}" fill="url(#medChartGrad)"/>
+                <path d="${smoothPath}" fill="none" stroke="#1D9A78" stroke-width="2.6" stroke-linecap="round"/>
+
+                <!-- Titik Data & Label Sumbu X -->
+                ${points.map(pt => `
+                  <circle cx="${pt.x}" cy="${pt.y}" r="${pt === peakPoint ? 4.5 : 2.5}" fill="${pt === peakPoint ? '#1D9A78' : '#FFFFFF'}" stroke="#1D9A78" stroke-width="2"/>
+                  <text x="${pt.x}" y="${svgH + 16}" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="600">${pt.label}</text>
+                `).join('')}
+
+                <!-- Floating Tooltip Pill pada Titik Puncak (Ala '10th of August' di Referensi) -->
+                <g transform="translate(${Math.min(Math.max(peakPoint.x - 46, 10), svgW - 102)}, ${Math.max(peakPoint.y - 38, 2)})">
+                  <rect width="92" height="28" rx="8" fill="#FFFFFF" stroke="#E2EFE9" stroke-width="1"/>
+                  <text x="46" y="12" text-anchor="middle" fill="#1E293B" font-size="8.5" font-weight="700">Puncak: ${peakPoint.label}</text>
+                  <text x="46" y="22" text-anchor="middle" fill="#1D9A78" font-size="8" font-weight="700">${peakPoint.val} Kunjungan</text>
+                </g>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 3. DUA KARTU BAWAH ALA REFERENSI (Solid Emerald Heart-Rate Card + Bar Activity Card) -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+            <!-- Kartu Kiri: Solid Emerald Teal dengan Gelombang EKG (Ala Kartu 'Heart rate 112 bpm') -->
+            <div onclick="navigateTo('kunjungan')" class="md:col-span-5 cursor-pointer bg-medteal hover:bg-medteal-dark transition-all text-white rounded-[26px] p-5 shadow-float flex flex-col justify-between relative overflow-hidden">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-bold text-white/95">Kunjungan Hari Ini</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-bold">Live UKS</span>
+              </div>
+
+              <div class="flex items-end justify-between gap-2 mt-5">
+                <div>
+                  <span class="text-4xl font-extrabold tracking-tight leading-none">${kunjunganHariIni}</span>
+                  <span class="text-xs font-semibold text-emerald-100 ml-1">siswa</span>
+                  <p class="text-[11px] text-emerald-100 mt-1.5">Total Terdata: ${totalSiswa} Profil Siswa</p>
+                </div>
+
+                <!-- Gelombang EKG Animasi -->
+                <svg viewBox="0 0 130 55" class="w-32 h-14 shrink-0">
+                  <path class="ekg-animate" d="M2 32 H24 L32 18 L40 44 L48 8 L57 48 L65 26 L73 32 H95 L102 22 L109 36 L115 32 H128"
+                    fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Kartu Kanan: Aktivitas Mingguan dengan Batang Aktif Coral Orange (Ala Kartu 'Your activity') -->
+            <div class="md:col-span-7 bg-white rounded-[26px] p-5 shadow-medcard border border-mintborder flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="text-sm font-extrabold text-slate-800">Aktivitas Kunjungan Mingguan</h3>
+                  <p class="text-[11px] text-slate-400">Distribusi pasien per hari sekolah</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-medteal text-white text-[10px] font-bold">Minggu Ini</span>
+              </div>
+
+              <div class="grid grid-cols-7 gap-2.5 items-end h-24 pt-2 px-1">
+                ${weeklyCounts.map((cnt, idx) => {
+                  const pctHeight = Math.max(18, Math.round((cnt / maxWeekly) * 100));
+                  const isToday = idx === todayDayIdx;
+                  return `
+                    <div class="flex flex-col items-center gap-1.5 h-full justify-end group">
+                      <span class="text-[10px] font-bold ${isToday ? 'text-coral' : 'text-slate-400 opacity-0 group-hover:opacity-100'} transition-opacity">${cnt}</span>
+                      <div class="w-full max-w-[24px] rounded-lg transition-all duration-500 ${isToday ? 'bg-coral shadow-coral' : 'bg-coral-soft group-hover:bg-orange-200'}"
+                        style="height: ${pctHeight}%"></div>
+                      <span class="text-[10px] font-bold ${isToday ? 'text-slate-800' : 'text-slate-400'}">${dayLabels[idx]}</span>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. DAFTAR PEMERIKSAAN TERBARU HARI INI -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-extrabold text-slate-800">Pemeriksaan Terbaru Hari Ini</h3>
+              <button onclick="navigateTo('kunjungan')" class="text-xs font-bold text-medteal hover:underline">Kelola Semua</button>
+            </div>
+            ${recentVisits.length === 0 ? `
+              <div class="bg-white rounded-3xl p-8 text-center border border-mintborder shadow-medcard">
+                <p class="text-sm font-bold text-slate-600">Belum ada kunjungan pasien tercatat</p>
+                <p class="text-xs text-slate-400 mt-1">Klik tombol "Catat Pasien Baru" untuk menambahkan data pemeriksaan.</p>
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                ${recentVisits.map(item => `
+                  <div class="bg-white rounded-2xl p-4 border border-mintborder shadow-medcard hover:border-medteal/40 transition-all flex items-start justify-between gap-3">
+                    <div class="flex items-start gap-3 min-w-0">
+                      <div class="w-10 h-10 rounded-2xl bg-medteal-soft text-medteal font-extrabold text-xs flex items-center justify-center shrink-0">
+                        ${escapeHTML((item.nama_siswa || 'SW').substring(0, 2).toUpperCase())}
+                      </div>
+                      <div class="min-w-0">
+                        <h4 class="text-sm font-bold text-slate-800 truncate">${escapeHTML(item.nama_siswa)} <span class="text-[11px] font-medium text-slate-400">(${escapeHTML(item.kelas)})</span></h4>
+                        <p class="text-xs text-slate-600 mt-0.5 truncate">Keluhan: <span class="font-bold text-medteal">${escapeHTML(item.keluhan)}</span></p>
+                        <p class="text-[11px] text-slate-400 mt-1 truncate">Obat: ${escapeHTML(item.obat_diberikan)} &bull; Oleh ${escapeHTML(item.petugas_pencatat || 'Petugas')}</p>
+                      </div>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${
+                      item.status_akhir === 'Istirahat di UKS' ? 'bg-coral-soft text-coral' :
+                      item.status_akhir === 'Rujuk Puskesmas' ? 'bg-red-100 text-red-700' : 'bg-medteal-soft text-medteal'
+                    }">${escapeHTML(item.status_akhir)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 2: KUNJUNGAN & PEMERIKSAAN (REKAM MEDIS + FILTER STATUS)
+    // -------------------------------------------------------------------------
+    window.setFilterStatusKunjungan = (st) => {
+      filterStatusKunjungan = st;
+      renderCurrentView();
+    };
+
+    function renderKunjunganHTML() {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      const statusOpts = (appSettings.status_pasien_list || defaultSettings.status_pasien_list)
+        .split(',').map(s => s.trim()).filter(Boolean);
+
+      const filtered = dbState.kunjungan_uks.filter(k => {
+        const matchSearch =
+          (k.nama_siswa || '').toLowerCase().includes(searchQuery) ||
+          (k.keluhan || '').toLowerCase().includes(searchQuery) ||
+          (k.kelas || '').toLowerCase().includes(searchQuery) ||
+          (k.nis_siswa || '').toLowerCase().includes(searchQuery);
+        const matchStatus = filterStatusKunjungan === 'ALL' || k.status_akhir === filterStatusKunjungan;
+        return matchSearch && matchStatus;
+      });
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-800">Log Kunjungan & Pemeriksaan</h2>
+              <p class="text-xs text-slate-400 font-medium">Rekam tindakan medis dan pemberian obat siswa</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${isAdmin ? `
+                <button type="button" onclick="downloadTemplateKunjunganExcel()"
+                  class="px-3.5 py-2.5 rounded-full bg-white border border-mintborder hover:bg-medteal-soft text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all" title="Unduh Template Excel Kunjungan">
+                  <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-medteal"></i>
+                  Template
+                </button>
+                <label class="cursor-pointer px-3.5 py-2.5 rounded-full bg-coral hover:brightness-95 text-white text-xs font-bold shadow-coral flex items-center gap-1.5 transition-all" title="Impor Data Kunjungan dari Excel">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  Impor Excel
+                  <input type="file" accept=".xlsx,.xls,.csv" onchange="importKunjunganExcel(event)" class="hidden" />
+                </label>
+                <button type="button" onclick="exportKunjunganExcel()"
+                  class="px-3.5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all" title="Ekspor Laporan Kunjungan ke Excel">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  Ekspor Excel
+                </button>
+              ` : ''}
+              <button onclick="openModal('modal-kunjungan')" class="px-4 py-2.5 rounded-full bg-medteal text-white text-xs font-bold shadow-float hover:bg-medteal-dark flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Tambah Kunjungan
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter Pill Status Pasien -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="setFilterStatusKunjungan('ALL')"
+              class="px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-all ${filterStatusKunjungan === 'ALL' ? 'bg-medteal text-white shadow-xs' : 'bg-white text-slate-600 border border-mintborder hover:bg-medteal-soft'}">
+              Semua (${dbState.kunjungan_uks.length})
+            </button>
+            ${statusOpts.map(st => {
+              const cnt = dbState.kunjungan_uks.filter(k => k.status_akhir === st).length;
+              return `
+                <button onclick="setFilterStatusKunjungan('${escapeHTML(st)}')"
+                  class="px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-all ${filterStatusKunjungan === st ? 'bg-medteal text-white shadow-xs' : 'bg-white text-slate-600 border border-mintborder hover:bg-medteal-soft'}">
+                  ${escapeHTML(st)} (${cnt})
+                </button>
+              `;
+            }).join('')}
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="bg-white rounded-3xl p-10 text-center border border-mintborder shadow-medcard">
+              <p class="text-sm font-bold text-slate-600">Tidak ada data kunjungan ditemukan</p>
+              <p class="text-xs text-slate-400 mt-1">Silakan tambah catatan kunjungan baru atau ubah filter pencarian.</p>
+            </div>
+          ` : `
+            <div class="overflow-x-auto bg-white rounded-3xl border border-mintborder shadow-medcard">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-mintborder text-[11px] font-bold text-slate-400 uppercase bg-mintsurface/60">
+                    <th class="py-3.5 px-4">Waktu</th>
+                    <th class="py-3.5 px-4">Siswa &amp; Kelas</th>
+                    <th class="py-3.5 px-4">Keluhan &amp; Vital</th>
+                    <th class="py-3.5 px-4">Tindakan &amp; Obat</th>
+                    <th class="py-3.5 px-4">Status</th>
+                    <th class="py-3.5 px-4 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-mintborder text-xs">
+                  ${filtered.map(k => `
+                    <tr class="hover:bg-mintsurface/50 transition-colors">
+                      <td class="py-3.5 px-4 text-slate-500 whitespace-nowrap">
+                        ${new Date(k.tanggal).toLocaleDateString('id-ID', { day: '2-digit', month: 'short' })}<br/>
+                        <span class="text-[10px] text-slate-400">${new Date(k.tanggal).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}</span>
+                      </td>
+                      <td class="py-3.5 px-4">
+                        <p class="font-bold text-slate-800">${escapeHTML(k.nama_siswa)}</p>
+                        <p class="text-[11px] text-slate-400">NIS: ${escapeHTML(k.nis_siswa)} &bull; ${escapeHTML(k.kelas)}</p>
+                      </td>
+                      <td class="py-3.5 px-4">
+                        <p class="font-bold text-medteal">${escapeHTML(k.keluhan)}</p>
+                        <p class="text-[11px] text-slate-500">${escapeHTML(k.suhu_tensi || '-')}</p>
+                      </td>
+                      <td class="py-3.5 px-4">
+                        <p class="text-slate-700">${escapeHTML(k.tindakan)}</p>
+                        <p class="text-[11px] font-bold text-coral mt-0.5">Obat: ${escapeHTML(k.obat_diberikan)} (${Number(k.jumlah_obat) || 0})</p>
+                      </td>
+                      <td class="py-3.5 px-4">
+                        <select onchange="updateStatusKunjungan('${escapeHTML(k.id)}', this.value)" class="px-3 py-1 rounded-full text-[11px] font-bold border border-mintborder bg-mintsurface text-slate-700 focus:outline-none focus:border-medteal">
+                          ${statusOpts.map(st => `<option value="${escapeHTML(st)}" ${k.status_akhir === st ? 'selected' : ''}>${escapeHTML(st)}</option>`).join('')}
+                        </select>
+                      </td>
+                      <td class="py-3.5 px-4 text-right">
+                        <button onclick="deleteRecord('kunjungan_uks', '${escapeHTML(k.id)}')" class="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50" title="Hapus">
+                          <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 3: INVENTARIS STOK OBAT & ALAT KESEHATAN (EDIT + FILTER MENIPIS)
+    // -------------------------------------------------------------------------
+    window.toggleFilterObatMenipis = () => {
+      filterObatMenipisOnly = !filterObatMenipisOnly;
+      renderCurrentView();
+    };
+
+    function renderObatHTML() {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      const batasStok = Number(appSettings.batas_stok_menipis) || 5;
+      const filtered = dbState.stok_obat.filter(o => {
+        const matchSearch =
+          (o.nama_obat || '').toLowerCase().includes(searchQuery) ||
+          (o.kategori || '').toLowerCase().includes(searchQuery);
+        const matchLow = !filterObatMenipisOnly || Number(o.stok) <= batasStok;
+        return matchSearch && matchLow;
+      });
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-800">Inventaris Obat &amp; Alkes</h2>
+              <p class="text-xs text-slate-400 font-medium">Manajemen ketersediaan obat P3K dan masa kedaluwarsa</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="toggleFilterObatMenipis()"
+                class="px-3.5 py-2.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all ${filterObatMenipisOnly ? 'bg-coral text-white shadow-coral' : 'bg-white border border-mintborder text-slate-700 hover:bg-coral-soft hover:text-coral'}">
+                <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+                ${filterObatMenipisOnly ? 'Tampilkan Semua' : 'Filter Stok Menipis'}
+              </button>
+              ${isAdmin ? `
+                <button type="button" onclick="downloadTemplateObatExcel()"
+                  class="px-3.5 py-2.5 rounded-full bg-white border border-mintborder hover:bg-medteal-soft text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all" title="Unduh Template Excel">
+                  <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-medteal"></i>
+                  Template
+                </button>
+                <label class="cursor-pointer px-3.5 py-2.5 rounded-full bg-coral hover:brightness-95 text-white text-xs font-bold shadow-coral flex items-center gap-1.5 transition-all" title="Impor Data dari Excel">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  Impor Excel
+                  <input type="file" accept=".xlsx,.xls,.csv" onchange="importObatExcel(event)" class="hidden" />
+                </label>
+                <button type="button" onclick="exportObatExcel()"
+                  class="px-3.5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all" title="Ekspor Data ke Excel">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  Ekspor Excel
+                </button>
+              ` : ''}
+              <button onclick="openModal('modal-obat')" class="px-4 py-2.5 rounded-full bg-medteal text-white text-xs font-bold shadow-float hover:bg-medteal-dark flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Tambah Obat
+              </button>
+            </div>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="bg-white rounded-3xl p-10 text-center border border-mintborder shadow-medcard">
+              <p class="text-sm font-bold text-slate-600">Tidak ada item obat/alkes ditemukan</p>
+              <p class="text-xs text-slate-400 mt-1">Tambahkan stok obat atau alat kesehatan UKS Anda atau impor dari Excel.</p>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${filtered.map(o => {
+                const isLow = Number(o.stok) <= batasStok;
+                return `
+                  <div class="bg-white rounded-3xl p-5 border ${isLow ? 'border-orange-300 bg-coral-soft/20' : 'border-mintborder'} shadow-medcard flex items-center justify-between gap-4">
+                    <div class="space-y-1 min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-2.5 py-0.5 rounded-full bg-medteal-soft text-medteal text-[10px] font-bold">${escapeHTML(o.kategori)}</span>
+                        ${isLow ? `<span class="px-2 py-0.5 rounded-full bg-coral text-white text-[10px] font-bold">Stok Menipis</span>` : ''}
+                      </div>
+                      <h3 class="text-sm font-extrabold text-slate-800 pt-1 truncate">${escapeHTML(o.nama_obat)}</h3>
+                      <p class="text-[11px] text-slate-400">Exp: <span class="font-semibold text-slate-600">${escapeHTML(o.tgl_kadaluarsa || '-')}</span></p>
+                    </div>
+
+                    <div class="flex flex-col items-end gap-2 shrink-0">
+                      <div class="flex items-center gap-2 bg-mintsurface border border-mintborder rounded-full p-1">
+                        <button onclick="adjustStock('${escapeHTML(o.id)}', -1)" class="w-7 h-7 rounded-full bg-white text-slate-700 font-bold shadow-xs hover:bg-coral-soft hover:text-coral">-</button>
+                        <span class="px-2 text-xs font-extrabold text-slate-800">${Number(o.stok)} <span class="font-normal text-[10px] text-slate-500">${escapeHTML(o.satuan)}</span></span>
+                        <button onclick="adjustStock('${escapeHTML(o.id)}', 1)" class="w-7 h-7 rounded-full bg-medteal text-white font-bold shadow-xs hover:bg-medteal-dark">+</button>
+                      </div>
+                      <div class="flex items-center gap-3">
+                        <button onclick="openEditObat('${escapeHTML(o.id)}')" class="text-[11px] text-medteal hover:underline font-bold">Edit</button>
+                        <button onclick="deleteRecord('stok_obat', '${escapeHTML(o.id)}')" class="text-[11px] text-slate-400 hover:text-red-600 font-semibold">Hapus</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 4: DATA KESEHATAN SISWA & KALKULATOR BMI (EDIT + CRUD LENGKAP)
+    // -------------------------------------------------------------------------
+    function renderSiswaHTML() {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      const filtered = dbState.siswa_kesehatan.filter(s =>
+        (s.nama_siswa || '').toLowerCase().includes(searchQuery) ||
+        (s.nis || '').toLowerCase().includes(searchQuery) ||
+        (s.kelas || '').toLowerCase().includes(searchQuery)
+      );
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-800">Data Kesehatan &amp; BMI Siswa</h2>
+              <p class="text-xs text-slate-400 font-medium">Golongan darah, riwayat alergi, dan indeks massa tubuh</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${isAdmin ? `
+                <button type="button" onclick="downloadTemplateSiswaExcel()"
+                  class="px-3.5 py-2.5 rounded-full bg-white border border-mintborder hover:bg-medteal-soft text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all" title="Unduh Template Excel Siswa">
+                  <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-medteal"></i>
+                  Template
+                </button>
+                <label class="cursor-pointer px-3.5 py-2.5 rounded-full bg-coral hover:brightness-95 text-white text-xs font-bold shadow-coral flex items-center gap-1.5 transition-all" title="Impor Data Siswa dari Excel">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  Impor Excel
+                  <input type="file" accept=".xlsx,.xls,.csv" onchange="importSiswaExcel(event)" class="hidden" />
+                </label>
+                <button type="button" onclick="exportSiswaExcel()"
+                  class="px-3.5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all" title="Ekspor Data Siswa ke Excel">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  Ekspor Excel
+                </button>
+              ` : ''}
+              <button onclick="openModal('modal-siswa')" class="px-4 py-2.5 rounded-full bg-medteal text-white text-xs font-bold shadow-float hover:bg-medteal-dark flex items-center gap-1.5">
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                Tambah Profil Siswa
+              </button>
+            </div>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="bg-white rounded-3xl p-10 text-center border border-mintborder shadow-medcard">
+              <p class="text-sm font-bold text-slate-600">Belum ada profil kesehatan siswa</p>
+              <p class="text-xs text-slate-400 mt-1">Tambahkan data siswa untuk memantau riwayat alergi dan status gizi (BMI) atau impor dari Excel.</p>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${filtered.map(s => {
+                const tbMeter = Number(s.tinggi_badan) / 100;
+                const bmi = tbMeter > 0 ? (Number(s.berat_badan) / (tbMeter * tbMeter)).toFixed(1) : '-';
+                let bmiLabel = 'Normal';
+                let bmiColor = 'bg-medteal-soft text-medteal';
+                if (bmi !== '-') {
+                  if (Number(bmi) < 18.5) { bmiLabel = 'Kurus'; bmiColor = 'bg-amber-100 text-amber-800'; }
+                  else if (Number(bmi) >= 25) { bmiLabel = 'Berlebih'; bmiColor = 'bg-coral-soft text-coral'; }
+                }
+
+                return `
+                  <div class="bg-white rounded-3xl p-5 border border-mintborder shadow-medcard space-y-3">
+                    <div class="flex items-start justify-between">
+                      <div>
+                        <h3 class="text-sm font-extrabold text-slate-800">${escapeHTML(s.nama_siswa)}</h3>
+                        <p class="text-xs text-slate-400">NIS: ${escapeHTML(s.nis)} &bull; Kelas ${escapeHTML(s.kelas)}</p>
+                      </div>
+                      <span class="w-9 h-9 rounded-2xl bg-coral-soft text-coral font-extrabold text-xs flex items-center justify-center border border-orange-200" title="Golongan Darah">
+                        ${escapeHTML(s.golongan_darah || '-')}
+                      </span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 bg-mintsurface border border-mintborder rounded-2xl p-3 text-center">
+                      <div>
+                        <p class="text-[10px] text-slate-400 font-semibold">Tinggi</p>
+                        <p class="text-xs font-extrabold text-slate-700">${Number(s.tinggi_badan)} cm</p>
+                      </div>
+                      <div>
+                        <p class="text-[10px] text-slate-400 font-semibold">Berat</p>
+                        <p class="text-xs font-extrabold text-slate-700">${Number(s.berat_badan)} kg</p>
+                      </div>
+                      <div>
+                        <p class="text-[10px] text-slate-400 font-semibold">BMI (${bmi})</p>
+                        <span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${bmiColor}">${bmiLabel}</span>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-1">
+                      <p class="text-[11px] text-slate-500">Alergi: <span class="font-bold text-slate-700">${escapeHTML(s.alergi || 'Tidak ada')}</span></p>
+                      <div class="flex items-center gap-3">
+                        <button onclick="openEditSiswa('${escapeHTML(s.id)}')" class="text-[11px] text-medteal hover:underline font-bold">Edit</button>
+                        <button onclick="deleteRecord('siswa_kesehatan', '${escapeHTML(s.id)}')" class="text-[11px] text-slate-400 hover:text-red-600 font-semibold">Hapus</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 5: JADWAL PIKET & DATA PETUGAS (KHUSUS ADMIN)
+    // -------------------------------------------------------------------------
+    function renderPetugasHTML() {
+      const isAdmin = currentUser && currentUser.role === 'admin';
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-800">Jadwal Piket &amp; Akun Kader PMR</h2>
+              <p class="text-xs text-slate-400 font-medium">Kelola kredensial login dan jadwal jaga harian petugas siswa</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${isAdmin ? `
+                <button type="button" onclick="downloadTemplatePetugasExcel()"
+                  class="px-3.5 py-2.5 rounded-full bg-white border border-mintborder hover:bg-medteal-soft text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all" title="Unduh Template Excel Petugas">
+                  <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-medteal"></i>
+                  Template
+                </button>
+                <label class="cursor-pointer px-3.5 py-2.5 rounded-full bg-coral hover:brightness-95 text-white text-xs font-bold shadow-coral flex items-center gap-1.5 transition-all" title="Impor Data Petugas dari Excel">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                  Impor Excel
+                  <input type="file" accept=".xlsx,.xls,.csv" onchange="importPetugasExcel(event)" class="hidden" />
+                </label>
+                <button type="button" onclick="exportPetugasExcel()"
+                  class="px-3.5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition-all" title="Ekspor Data Petugas ke Excel">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  Ekspor Excel
+                </button>
+              ` : ''}
+              <button onclick="openModal('modal-petugas')" class="px-4 py-2.5 rounded-full bg-medteal text-white text-xs font-bold shadow-float hover:bg-medteal-dark flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Tambah Kader PMR
+              </button>
+            </div>
+          </div>
+
+          ${dbState.petugas_uks.length === 0 ? `
+            <div class="bg-white rounded-3xl p-10 text-center border border-mintborder shadow-medcard">
+              <p class="text-sm font-bold text-slate-600">Belum ada akun Kader PMR terdaftar</p>
+              <p class="text-xs text-slate-400 mt-1">Buat akun kader agar petugas piket dapat login dan mencatat kunjungan siswa atau impor dari Excel.</p>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${dbState.petugas_uks.map(p => `
+                <div class="bg-white rounded-3xl p-5 border border-mintborder shadow-medcard flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl bg-medteal text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm">
+                      ${escapeHTML((p.hari_piket || 'SEN').substring(0, 3).toUpperCase())}
+                    </div>
+                    <div class="min-w-0">
+                      <span class="px-2.5 py-0.5 rounded-full bg-medteal-soft text-medteal text-[10px] font-bold">Piket Hari ${escapeHTML(p.hari_piket)}</span>
+                      <h3 class="text-sm font-extrabold text-slate-800 mt-1 truncate">${escapeHTML(p.nama_lengkap)}</h3>
+                      <p class="text-[11px] text-slate-400 truncate">${escapeHTML(p.kelas_jabatan || 'Anggota PMR')}</p>
+                      <p class="text-[11px] font-mono text-slate-500 mt-1 truncate">User: <span class="font-bold text-slate-700">${escapeHTML(p.username)}</span> &bull; Pass: <span class="font-bold text-slate-700">${escapeHTML(p.password)}</span></p>
+                    </div>
+                  </div>
+                  <button onclick="deleteRecord('petugas_uks', '${escapeHTML(p.id)}')" class="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 shrink-0" title="Hapus Akun">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // VIEW 6: SETTINGAN / PENGATURAN APLIKASI UKS LENGKAP (KHUSUS ADMIN)
+    // -------------------------------------------------------------------------
+    function renderSettinganHTML() {
+      const modeText = IS_PREVIEW
+        ? 'Mode Preview Lokal (Data tersimpan sementara di memori browser)'
+        : 'Mode Produksi Real-Time (Terhubung 100% ke Database Supabase)';
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-extrabold text-slate-800">Settingan Lengkap Aplikasi UKS</h2>
+              <p class="text-xs text-slate-400 font-medium">Ubah identitas aplikasi, nama sekolah, profil pembina, tema warna, kategori obat, dan status pasien</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="exportSettingsJSON()" class="px-3.5 py-2.5 rounded-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 transition-all">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                Backup Setting
+              </button>
+              <label class="cursor-pointer px-3.5 py-2.5 rounded-full bg-coral hover:brightness-95 text-white text-xs font-bold flex items-center gap-1.5 transition-all">
+                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                Restore Setting
+                <input type="file" accept=".json" onchange="importSettingsJSON(event)" class="hidden" />
+              </label>
+              <button type="button" onclick="resetDefaultSettings()" class="px-3.5 py-2.5 rounded-full bg-white border border-mintborder hover:bg-mintsurface text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                Reset Default
+              </button>
+            </div>
+          </div>
+
+          <form onsubmit="saveAppSettings(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Kolom Kiri (7 Kolom): Identitas, Profil Admin & Master Pilihan -->
+            <div class="lg:col-span-7 space-y-5">
+              <!-- Kartu 1: Branding & Identitas Sekolah -->
+              <div class="bg-white rounded-3xl p-6 border border-mintborder shadow-medcard space-y-4">
+                <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+                  <i data-lucide="building-2" class="w-4 h-4 text-medteal"></i>
+                  1. Identitas Aplikasi &amp; Sekolah
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Aplikasi (Sidebar &amp; Login)</label>
+                    <input type="text" name="nama_aplikasi" required value="${escapeHTML(appSettings.nama_aplikasi)}"
+                      class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tagline Sidebar</label>
+                    <input type="text" name="tagline_sidebar" required value="${escapeHTML(appSettings.tagline_sidebar)}"
+                      class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Nama Sekolah</label>
+                  <input type="text" name="nama_sekolah" required value="${escapeHTML(appSettings.nama_sekolah)}"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Slogan / Subjudul UKS</label>
+                    <input type="text" name="slogan_uks" value="${escapeHTML(appSettings.slogan_uks)}"
+                      class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Jam Operasional UKS</label>
+                    <input type="text" name="jam_operasional" value="${escapeHTML(appSettings.jam_operasional)}"
+                      class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Teks Footer Aplikasi</label>
+                  <input type="text" name="teks_footer" value="${escapeHTML(appSettings.teks_footer)}"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+                </div>
+              </div>
+
+              <!-- Kartu 2: Profil Pembina & Parameter Master Form -->
+              <div class="bg-white rounded-3xl p-6 border border-mintborder shadow-medcard space-y-4">
+                <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+                  <i data-lucide="sliders-horizontal" class="w-4 h-4 text-medteal"></i>
+                  2. Profil Pembina &amp; Parameter Form
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Pembina UKS (Admin)</label>
+                    <input type="text" name="nama_pembina" required value="${escapeHTML(appSettings.nama_pembina)}"
+                      class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Label Jabatan Admin</label>
+                    <input type="text" name="jabatan_admin" required value="${escapeHTML(appSettings.jabatan_admin)}"
+                      class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+                  </div>
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Ambang Batas Peringatan Stok Obat Menipis</label>
+                  <input type="number" name="batas_stok_menipis" min="1" max="500" required value="${Number(appSettings.batas_stok_menipis)}"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Daftar Kategori Obat &amp; Alkes (Pisahkan dengan koma)</label>
+                  <input type="text" name="kategori_obat_list" required value="${escapeHTML(appSettings.kategori_obat_list)}"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+                </div>
+
+                <div>
+                  <label class="block text-xs font-bold text-slate-700 mb-1">Daftar Status Akhir Pasien (Pisahkan dengan koma)</label>
+                  <input type="text" name="status_pasien_list" required value="${escapeHTML(appSettings.status_pasien_list)}"
+                    class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Kolom Kanan (5 Kolom): Kustomisasi Warna Tema & Status Database -->
+            <div class="lg:col-span-5 space-y-5">
+              <div class="bg-white rounded-3xl p-6 border border-mintborder shadow-medcard space-y-4">
+                <h3 class="text-sm font-extrabold text-slate-800 flex items-center gap-2">
+                  <i data-lucide="palette" class="w-4 h-4 text-medteal"></i>
+                  3. Kustomisasi Warna Tema UI
+                </h3>
+
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Warna Utama (Sidebar)</label>
+                    <input type="color" id="input-warna-utama" name="warna_utama" value="${escapeHTML(appSettings.warna_utama)}"
+                      class="w-full h-10 rounded-xl border border-mintborder cursor-pointer p-1 bg-mintsurface" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Warna Aksen (Highlight)</label>
+                    <input type="color" id="input-warna-aksen" name="warna_aksen" value="${escapeHTML(appSettings.warna_aksen)}"
+                      class="w-full h-10 rounded-xl border border-mintborder cursor-pointer p-1 bg-mintsurface" />
+                  </div>
+                </div>
+
+                <div>
+                  <p class="text-[11px] font-semibold text-slate-400 mb-2">Preset Tema Cepat:</p>
+                  <div class="grid grid-cols-3 gap-2">
+                    <button type="button" onclick="applyThemePreset('#1D9A78', '#FF6B35')"
+                      class="py-2 px-2.5 rounded-xl border border-mintborder hover:border-medteal text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1.5">
+                      <span class="w-3 h-3 rounded-full bg-[#1D9A78]"></span> Emerald
+                    </button>
+                    <button type="button" onclick="applyThemePreset('#2B35AF', '#FFCA28')"
+                      class="py-2 px-2.5 rounded-xl border border-mintborder hover:border-indigo-600 text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1.5">
+                      <span class="w-3 h-3 rounded-full bg-[#2B35AF]"></span> Royal
+                    </button>
+                    <button type="button" onclick="applyThemePreset('#1E293B', '#38BDF8')"
+                      class="py-2 px-2.5 rounded-xl border border-mintborder hover:border-slate-800 text-[11px] font-bold text-slate-700 flex items-center justify-center gap-1.5">
+                      <span class="w-3 h-3 rounded-full bg-[#1E293B]"></span> Slate
+                    </button>
+                  </div>
+                </div>
+
+                <div class="pt-2">
+                  <button type="submit" class="w-full py-3 rounded-full bg-medteal hover:bg-medteal-dark text-white text-xs font-bold shadow-float transition-all flex items-center justify-center gap-1.5">
+                    <i data-lucide="save" class="w-4 h-4"></i>
+                    Simpan Semua Pengaturan
+                  </button>
+                </div>
+              </div>
+
+              <!-- Status Koneksi Database -->
+              <div class="bg-medteal-soft rounded-3xl p-6 border border-emerald-200/70 space-y-4">
+                <h3 class="text-sm font-extrabold text-medteal flex items-center gap-2">
+                  <i data-lucide="database" class="w-4 h-4"></i>
+                  Status Koneksi &amp; Sistem
+                </h3>
+
+                <div class="bg-white/95 rounded-2xl p-4 space-y-2.5 text-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="text-slate-500">Status Lingkungan:</span>
+                    <span class="px-2.5 py-0.5 rounded-full font-bold text-[10px] ${IS_PREVIEW ? 'bg-coral-soft text-coral' : 'bg-medteal-soft text-medteal'}">
+                      ${IS_PREVIEW ? 'PREVIEW DEMO' : 'PRODUKSI LIVE'}
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-slate-600 leading-relaxed">${escapeHTML(modeText)}</p>
+                </div>
+
+                <div class="bg-white/95 rounded-2xl p-4 space-y-2 text-xs">
+                  <p class="font-bold text-slate-800">Ringkasan Kapasitas Data:</p>
+                  <ul class="text-[11px] text-slate-600 space-y-1">
+                    <li>&bull; Total Rekam Kunjungan: <strong>${dbState.kunjungan_uks.length}</strong> data</li>
+                    <li>&bull; Total Item Obat &amp; Alkes: <strong>${dbState.stok_obat.length}</strong> item</li>
+                    <li>&bull; Total Profil Kesehatan Siswa: <strong>${dbState.siswa_kesehatan.length}</strong> siswa</li>
+                    <li>&bull; Total Akun Kader PMR: <strong>${dbState.petugas_uks.length}</strong> petugas</li>
+                  </ul>
+                </div>
+
+                ${!IS_PREVIEW ? `
+                  <button type="button" onclick="syncManualSupabase()" class="w-full py-2.5 rounded-full bg-medteal text-white text-xs font-bold shadow-sm hover:bg-medteal-dark flex items-center justify-center gap-1.5">
+                    <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                    Sinkronkan Ulang Database
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </form>
+        </div>
+      `;
+    }
+
+    window.applyThemePreset = (primaryHex, accentHex) => {
+      const pInput = document.getElementById('input-warna-utama');
+      const aInput = document.getElementById('input-warna-aksen');
+      if (pInput) pInput.value = primaryHex;
+      if (aInput) aInput.value = accentHex;
+    };
+
+    window.saveAppSettings = (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      appSettings = {
+        nama_aplikasi: (fd.get('nama_aplikasi') || '').toString().trim() || defaultSettings.nama_aplikasi,
+        tagline_sidebar: (fd.get('tagline_sidebar') || '').toString().trim() || defaultSettings.tagline_sidebar,
+        nama_sekolah: (fd.get('nama_sekolah') || '').toString().trim() || defaultSettings.nama_sekolah,
+        slogan_uks: (fd.get('slogan_uks') || '').toString().trim() || defaultSettings.slogan_uks,
+        jam_operasional: (fd.get('jam_operasional') || '').toString().trim() || defaultSettings.jam_operasional,
+        teks_footer: (fd.get('teks_footer') || '').toString().trim() || defaultSettings.teks_footer,
+        nama_pembina: (fd.get('nama_pembina') || '').toString().trim() || defaultSettings.nama_pembina,
+        jabatan_admin: (fd.get('jabatan_admin') || '').toString().trim() || defaultSettings.jabatan_admin,
+        batas_stok_menipis: Math.max(1, Number(fd.get('batas_stok_menipis')) || 5),
+        kategori_obat_list: (fd.get('kategori_obat_list') || '').toString().trim() || defaultSettings.kategori_obat_list,
+        status_pasien_list: (fd.get('status_pasien_list') || '').toString().trim() || defaultSettings.status_pasien_list,
+        warna_utama: (fd.get('warna_utama') || '#1D9A78').toString().trim(),
+        warna_aksen: (fd.get('warna_aksen') || '#FF6B35').toString().trim()
+      };
+      try {
+        localStorage.setItem('uks_digital_settings_v2', JSON.stringify(appSettings));
+      } catch {}
+      applyDynamicThemeAndBranding();
+      updateSummaryWidgets();
+      renderCurrentView();
+      showToast('Semua pengaturan berhasil disimpan & diterapkan');
+    };
+
+    window.exportSettingsJSON = () => {
+      try {
+        const blob = new Blob([JSON.stringify(appSettings, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Settingan_UKS_Digital_${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('File backup settingan berhasil diunduh');
+      } catch (err) {
+        showToast('Gagal mengekspor settingan: ' + err.message);
+      }
+    };
+
+    window.importSettingsJSON = async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        const parsed = JSON.parse(text);
+        appSettings = { ...defaultSettings, ...parsed };
+        localStorage.setItem('uks_digital_settings_v2', JSON.stringify(appSettings));
+        applyDynamicThemeAndBranding();
+        updateSummaryWidgets();
+        renderCurrentView();
+        showToast('Konfigurasi settingan berhasil dipulihkan');
+      } catch (err) {
+        showToast('File JSON settingan tidak valid');
+      } finally {
+        event.target.value = '';
+      }
+    };
+
+    window.resetDefaultSettings = () => {
+      appSettings = { ...defaultSettings };
+      try {
+        localStorage.removeItem('uks_digital_settings_v2');
+      } catch {}
+      applyDynamicThemeAndBranding();
+      updateSummaryWidgets();
+      renderCurrentView();
+      showToast('Pengaturan dikembalikan ke bawaan');
+    };
+
+    window.syncManualSupabase = async () => {
+      if (IS_PREVIEW) return;
+      showToast('Menyinkronkan data dari Supabase...');
+      await fetchAllSupabaseData();
+      updateSummaryWidgets();
+      renderCurrentView();
+      showToast('Sinkronisasi database selesai');
+    };
+
+    // =========================================================================
+    // MODAL & OPERASI CRUD (MENDUKUNG PREVIEW & SUPABASE REAL-TIME)
+    // =========================================================================
+    window.openModal = (id) => {
+      if (id === 'modal-kunjungan') {
+        const selectObat = document.getElementById('select-obat-kunjungan');
+        selectObat.innerHTML = '<option value="-">Tanpa Obat</option>' +
+          dbState.stok_obat.map(o => `<option value="${escapeHTML(o.nama_obat)}">${escapeHTML(o.nama_obat)} (Sisa: ${Number(o.stok)})</option>`).join('');
+
+        const selectStatus = document.getElementById('select-status-kunjungan');
+        if (selectStatus) {
+          const statusOpts = (appSettings.status_pasien_list || defaultSettings.status_pasien_list)
+            .split(',').map(s => s.trim()).filter(Boolean);
+          selectStatus.innerHTML = statusOpts.map(st => `<option value="${escapeHTML(st)}">${escapeHTML(st)}</option>`).join('');
+        }
+      } else if (id === 'modal-obat') {
+        const form = document.getElementById('form-obat');
+        form.reset();
+        form.elements['id'].value = '';
+        document.getElementById('modal-obat-title').textContent = 'Tambah Inventaris Obat';
+
+        const selectKategori = document.getElementById('select-kategori-obat');
+        if (selectKategori) {
+          const katOpts = (appSettings.kategori_obat_list || defaultSettings.kategori_obat_list)
+            .split(',').map(k => k.trim()).filter(Boolean);
+          selectKategori.innerHTML = katOpts.map(kt => `<option value="${escapeHTML(kt)}">${escapeHTML(kt)}</option>`).join('');
+        }
+      } else if (id === 'modal-siswa') {
+        const form = document.getElementById('form-siswa');
+        form.reset();
+        form.elements['id'].value = '';
+        document.getElementById('modal-siswa-title').textContent = 'Profil Kesehatan Siswa';
+      }
+      document.getElementById(id).classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.closeModal = (id) => {
+      document.getElementById(id).classList.add('hidden');
+    };
+
+    window.openEditObat = (id) => {
+      const obat = dbState.stok_obat.find(o => o.id === id);
+      if (!obat) return;
+      openModal('modal-obat');
+      const form = document.getElementById('form-obat');
+      document.getElementById('modal-obat-title').textContent = 'Edit Inventaris Obat';
+      form.elements['id'].value = obat.id;
+      form.elements['nama_obat'].value = obat.nama_obat || '';
+      form.elements['kategori'].value = obat.kategori || 'Obat Bebas';
+      form.elements['tgl_kadaluarsa'].value = obat.tgl_kadaluarsa || '';
+      form.elements['stok'].value = Number(obat.stok) || 0;
+      form.elements['satuan'].value = obat.satuan || '';
+    };
+
+    window.openEditSiswa = (id) => {
+      const siswa = dbState.siswa_kesehatan.find(s => s.id === id);
+      if (!siswa) return;
+      openModal('modal-siswa');
+      const form = document.getElementById('form-siswa');
+      document.getElementById('modal-siswa-title').textContent = 'Edit Profil Kesehatan Siswa';
+      form.elements['id'].value = siswa.id;
+      form.elements['nis'].value = siswa.nis || '';
+      form.elements['kelas'].value = siswa.kelas || '';
+      form.elements['nama_siswa'].value = siswa.nama_siswa || '';
+      form.elements['golongan_darah'].value = siswa.golongan_darah || 'A';
+      form.elements['tinggi_badan'].value = Number(siswa.tinggi_badan) || '';
+      form.elements['berat_badan'].value = Number(siswa.berat_badan) || '';
+      form.elements['alergi'].value = siswa.alergi || '';
+    };
+
+    window.saveKunjungan = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = {
+        tanggal: new Date().toISOString(),
+        nis_siswa: fd.get('nis_siswa'),
+        nama_siswa: fd.get('nama_siswa'),
+        kelas: fd.get('kelas'),
+        keluhan: fd.get('keluhan'),
+        suhu_tensi: fd.get('suhu_tensi'),
+        tindakan: fd.get('tindakan'),
+        obat_diberikan: fd.get('obat_diberikan'),
+        jumlah_obat: Number(fd.get('jumlah_obat')) || 0,
+        status_akhir: fd.get('status_akhir'),
+        petugas_pencatat: currentUser ? currentUser.name : 'Petugas'
+      };
+
+      try {
+        if (IS_PREVIEW) {
+          payload.id = 'prev-' + Date.now();
+          dbState.kunjungan_uks.unshift(payload);
+        } else {
+          const { data, error } = await supabase.from('kunjungan_uks').insert([payload]).select().single();
+          if (error) throw error;
+          dbState.kunjungan_uks.unshift(data);
+        }
+
+        if (payload.obat_diberikan !== '-' && payload.jumlah_obat > 0) {
+          const obatObj = dbState.stok_obat.find(o => o.nama_obat === payload.obat_diberikan);
+          if (obatObj) {
+            const newStock = Math.max(0, Number(obatObj.stok) - payload.jumlah_obat);
+            obatObj.stok = newStock;
+            if (!IS_PREVIEW) {
+              await supabase.from('stok_obat').update({ stok: newStock }).eq('id', obatObj.id);
+            }
+          }
+        }
+
+        e.target.reset();
+        closeModal('modal-kunjungan');
+        updateSummaryWidgets();
+        renderCurrentView();
+        showToast('Kunjungan pasien berhasil dicatat');
+      } catch (err) {
+        showToast('Gagal menyimpan kunjungan: ' + err.message);
+      }
+    };
+
+    window.updateStatusKunjungan = async (id, newStatus) => {
+      try {
+        const item = dbState.kunjungan_uks.find(k => k.id === id);
+        if (item) item.status_akhir = newStatus;
+        if (!IS_PREVIEW) {
+          const { error } = await supabase.from('kunjungan_uks').update({ status_akhir: newStatus }).eq('id', id);
+          if (error) throw error;
+        }
+        updateSummaryWidgets();
+        showToast('Status pasien diperbarui');
+      } catch (err) {
+        showToast('Gagal memperbarui status');
+      }
+    };
+
+    // =========================================================================
+    // FITUR TEMPLATE, IMPOR, DAN EKSPOR EXCEL KUNJUNGAN UKS (ADMIN)
+    // =========================================================================
+    window.downloadTemplateKunjunganExcel = () => {
+      try {
+        const templateRows = [
+          {
+            tanggal: new Date().toISOString().slice(0, 10),
+            nis_siswa: '2026301',
+            nama_siswa: 'Rafi Pratama',
+            kelas: 'XI IPA 1',
+            keluhan: 'Demam Ringan',
+            suhu_tensi: '37.9°C / 110/75',
+            tindakan: 'Kompres hangat & istirahat',
+            obat_diberikan: 'Paracetamol 500mg',
+            jumlah_obat: 1,
+            status_akhir: 'Kembali ke Kelas',
+            petugas_pencatat: 'Pembina UKS'
+          },
+          {
+            tanggal: new Date().toISOString().slice(0, 10),
+            nis_siswa: '2026302',
+            nama_siswa: 'Zahra Amelia',
+            kelas: 'X Merdeka 2',
+            keluhan: 'Sakit Perut / Maag',
+            suhu_tensi: '36.7°C / 105/70',
+            tindakan: 'Minum air hangat & istirahat 30 menit',
+            obat_diberikan: '-',
+            jumlah_obat: 0,
+            status_akhir: 'Istirahat di UKS',
+            petugas_pencatat: 'Pembina UKS'
+          }
+        ];
+        const ws = XLSX.utils.json_to_sheet(templateRows);
+        ws['!cols'] = [
+          { wch: 14 }, { wch: 14 }, { wch: 24 }, { wch: 16 },
+          { wch: 22 }, { wch: 18 }, { wch: 30 }, { wch: 20 },
+          { wch: 14 }, { wch: 20 }, { wch: 20 }
+        ];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Template_Kunjungan_UKS');
+        XLSX.writeFile(wb, 'Template_Kunjungan_UKS.xlsx');
+        showToast('Template Excel kunjungan berhasil diunduh');
+      } catch (err) {
+        showToast('Gagal membuat template Excel: ' + err.message);
+      }
+    };
+
+    window.exportKunjunganExcel = () => {
+      try {
+        if (dbState.kunjungan_uks.length === 0) {
+          showToast('Belum ada data kunjungan untuk diekspor');
+          return;
+        }
+        const exportRows = dbState.kunjungan_uks.map((k, idx) => ({
+          No: idx + 1,
+          Tanggal: k.tanggal ? new Date(k.tanggal).toLocaleString('id-ID') : '-',
+          NIS_Siswa: k.nis_siswa,
+          Nama_Siswa: k.nama_siswa,
+          Kelas: k.kelas,
+          Keluhan: k.keluhan,
+          Suhu_Tensi: k.suhu_tensi || '-',
+          Tindakan: k.tindakan || '-',
+          Obat_Diberikan: k.obat_diberikan || '-',
+          Jumlah_Obat: Number(k.jumlah_obat) || 0,
+          Status_Akhir: k.status_akhir || '-',
+          Petugas_Pencatat: k.petugas_pencatat || '-'
+        }));
+        const ws = XLSX.utils.json_to_sheet(exportRows);
+        ws['!cols'] = [
+          { wch: 6 }, { wch: 20 }, { wch: 14 }, { wch: 24 },
+          { wch: 16 }, { wch: 22 }, { wch: 18 }, { wch: 30 },
+          { wch: 20 }, { wch: 14 }, { wch: 20 }, { wch: 20 }
+        ];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Rekam_Kunjungan_UKS');
+        const tgl = new Date().toISOString().slice(0, 10);
+        XLSX.writeFile(wb, `Data_Kunjungan_UKS_${tgl}.xlsx`);
+        showToast('Data kunjungan UKS berhasil diekspor ke Excel');
+      } catch (err) {
+        showToast('Gagal mengekspor Excel: ' + err.message);
+      }
+    };
+
+    window.importKunjunganExcel = async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: 'array' });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rawRows = XLSX.utils.sheet_to_json(firstSheet);
+
+        if (!rawRows || rawRows.length === 0) {
+          throw new Error('File Excel kosong atau format kolom tidak sesuai.');
+        }
+
+        const formattedPayloads = rawRows
+          .map(row => {
+            const nis = (row.nis_siswa || row.NIS_Siswa || row.NIS || '').toString().trim();
+            const nama = (row.nama_siswa || row.Nama_Siswa || row['Nama Siswa'] || '').toString().trim();
+            const keluhan = (row.keluhan || row.Keluhan || '').toString().trim();
+            if (!nis || !nama || !keluhan) return null;
+
+            const rawTanggal = (row.tanggal || row.Tanggal || '').toString().trim();
+            const parsedDate = rawTanggal && !isNaN(Date.parse(rawTanggal))
+              ? new Date(rawTanggal).toISOString()
+              : new Date().toISOString();
+
+            return {
+              tanggal: parsedDate,
+              nis_siswa: nis,
+              nama_siswa: nama,
+              kelas: (row.kelas || row.Kelas || '-').toString().trim(),
+              keluhan: keluhan,
+              suhu_tensi: (row.suhu_tensi || row.Suhu_Tensi || row['Suhu Tensi'] || '-').toString().trim(),
+              tindakan: (row.tindakan || row.Tindakan || '-').toString().trim(),
+              obat_diberikan: (row.obat_diberikan || row.Obat_Diberikan || row['Obat Diberikan'] || '-').toString().trim(),
+              jumlah_obat: Number(row.jumlah_obat ?? row.Jumlah_Obat ?? row['Jumlah Obat'] ?? 0) || 0,
+              status_akhir: (row.status_akhir || row.Status_Akhir || row['Status Akhir'] || 'Istirahat di UKS').toString().trim(),
+              petugas_pencatat: (row.petugas_pencatat || row.Petugas_Pencatat || (currentUser ? currentUser.name : 'Admin')).toString().trim()
+            };
+          })
+          .filter(Boolean);
+
+        if (formattedPayloads.length === 0) {
+          throw new Error('Kolom nis_siswa, nama_siswa, dan keluhan tidak ditemukan pada file Excel.');
+        }
+
+        if (IS_PREVIEW) {
+          formattedPayloads.forEach((item, idx) => {
+            dbState.kunjungan_uks.unshift({
+              ...item,
+              id: 'prev-kunj-' + Date.now() + '-' + idx
+            });
+          });
+        } else {
+          const { data, error } = await supabase.from('kunjungan_uks').insert(formattedPayloads).select();
+          if (error) throw error;
+          if (data) dbState.kunjungan_uks.unshift(...data);
+        }
+
+        updateSummaryWidgets();
+        renderCurrentView();
+        showToast(`Berhasil mengimpor ${formattedPayloads.length} rekam kunjungan`);
+      } catch (err) {
+        showToast('Gagal impor Excel kunjungan: ' + err.message);
+      } finally {
+        event.target.value = '';
+      }
+    };
+
+    // =========================================================================
+    // CRUD & EXCEL STOK OBAT & ALKES
+    // =========================================================================
+    window.saveObat = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const editId = (fd.get('id') || '').toString().trim();
+      const payload = {
+        nama_obat: fd.get('nama_obat'),
+        kategori: fd.get('kategori'),
+        stok: Number(fd.get('stok')),
+        satuan: fd.get('satuan'),
+        tgl_kadaluarsa: fd.get('tgl_kadaluarsa')
+      };
+
+      try {
+        if (editId) {
+          if (IS_PREVIEW) {
+            const idx = dbState.stok_obat.findIndex(o => o.id === editId);
+            if (idx >= 0) dbState.stok_obat[idx] = { ...dbState.stok_obat[idx], ...payload };
+          } else {
+            const { data, error } = await supabase.from('stok_obat').update(payload).eq('id', editId).select().single();
+            if (error) throw error;
+            const idx = dbState.stok_obat.findIndex(o => o.id === editId);
+            if (idx >= 0) dbState.stok_obat[idx] = data;
+          }
+          showToast('Data inventaris obat berhasil diperbarui');
+        } else {
+          if (IS_PREVIEW) {
+            payload.id = 'prev-' + Date.now();
+            dbState.stok_obat.push(payload);
+          } else {
+            const { data, error } = await supabase.from('stok_obat').insert([payload]).select().single();
+            if (error) throw error;
+            dbState.stok_obat.push(data);
+          }
+          showToast('Inventaris obat berhasil ditambahkan');
+        }
+        e.target.reset();
+        closeModal('modal-obat');
+        updateSummaryWidgets();
+        renderCurrentView();
+      } catch (err) {
+        showToast('Gagal menyimpan obat: ' + err.message);
+      }
+    };
+
+    window.adjustStock = async (id, delta) => {
+      const obat = dbState.stok_obat.find(o => o.id === id);
+      if (!obat) return;
+      const updated = Math.max(0, Number(obat.stok) + delta);
+      obat.stok = updated;
+      if (!IS_PREVIEW) {
+        await supabase.from('stok_obat').update({ stok: updated }).eq('id', id);
+      }
+      updateSummaryWidgets();
+      renderCurrentView();
+    };
+
+    window.downloadTemplateObatExcel = () => {
+      try {
+        const templateRows = [
+          {
+            nama_obat: 'Paracetamol 500mg',
+            kategori: 'Obat Bebas',
+            stok: 20,
+            satuan: 'Strip',
+            tgl_kadaluarsa: '2027-12-31'
+          },
+          {
+            nama_obat: 'Kasa Steril Box',
+            kategori: 'Antiseptik & P3K',
+            stok: 15,
+            satuan: 'Kotak',
+            tgl_kadaluarsa: '2028-06-30'
+          }
+        ];
+        const ws = XLSX.utils.json_to_sheet(templateRows);
+        ws['!cols'] = [{ wch: 28 }, { wch: 22 }, { wch: 12 }, { wch: 15 }, { wch: 18 }];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Template_Obat_UKS');
+        XLSX.writeFile(wb, 'Template_Stok_Obat_UKS.xlsx');
+        showToast('Template Excel obat berhasil diunduh');
+      } catch (err) {
+        showToast('Gagal membuat template Excel: ' + err.message);
+      }
+    };
+
+    window.exportObatExcel = () => {
+      try {
+        if (dbState.stok_obat.length === 0) {
+          showToast('Belum ada data stok obat untuk diekspor');
+          return;
+        }
+        const batasStok = Number(appSettings.batas_stok_menipis) || 5;
+        const exportRows = dbState.stok_obat.map((item, idx) => ({
+          No: idx + 1,
+          Nama_Obat: item.nama_obat,
+          Kategori: item.kategori,
+          Stok: Number(item.stok) || 0,
+          Satuan: item.satuan,
+          Tanggal_Kedaluwarsa: item.tgl_kadaluarsa || '-',
+          Status_Stok: Number(item.stok) <= batasStok ? 'Menipis' : 'Aman'
+        }));
+        const ws = XLSX.utils.json_to_sheet(exportRows);
+        ws['!cols'] = [{ wch: 6 }, { wch: 28 }, { wch: 22 }, { wch: 10 }, { wch: 14 }, { wch: 20 }, { wch: 14 }];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Stok_Obat_UKS');
+        const tgl = new Date().toISOString().slice(0, 10);
+        XLSX.writeFile(wb, `Data_Stok_Obat_UKS_${tgl}.xlsx`);
+        showToast('Data stok obat berhasil diekspor ke Excel');
+      } catch (err) {
+        showToast('Gagal mengekspor Excel: ' + err.message);
+      }
+    };
+
+    window.importObatExcel = async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: 'array' });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rawRows = XLSX.utils.sheet_to_json(firstSheet);
+
+        if (!rawRows || rawRows.length === 0) {
+          throw new Error('File Excel kosong atau format kolom tidak sesuai.');
+        }
+
+        const formattedPayloads = rawRows
+          .map(row => {
+            const nama = (row.nama_obat || row.Nama_Obat || row['Nama Obat'] || '').toString().trim();
+            if (!nama) return null;
+            return {
+              nama_obat: nama,
+              kategori: (row.kategori || row.Kategori || 'Obat Bebas').toString().trim(),
+              stok: Number(row.stok ?? row.Stok ?? 0) || 0,
+              satuan: (row.satuan || row.Satuan || 'Strip').toString().trim(),
+              tgl_kadaluarsa: (row.tgl_kadaluarsa || row.Tanggal_Kedaluwarsa || row['Tanggal Kedaluwarsa'] || '').toString().trim() || null
+            };
+          })
+          .filter(Boolean);
+
+        if (formattedPayloads.length === 0) {
+          throw new Error('Kolom nama_obat tidak ditemukan pada file Excel.');
+        }
+
+        if (IS_PREVIEW) {
+          formattedPayloads.forEach((item, idx) => {
+            dbState.stok_obat.push({
+              ...item,
+              id: 'prev-imp-' + Date.now() + '-' + idx
+            });
+          });
+        } else {
+          const { data, error } = await supabase.from('stok_obat').insert(formattedPayloads).select();
+          if (error) throw error;
+          if (data) dbState.stok_obat.push(...data);
+        }
+
+        updateSummaryWidgets();
+        renderCurrentView();
+        showToast(`Berhasil mengimpor ${formattedPayloads.length} item obat/alkes`);
+      } catch (err) {
+        showToast('Gagal impor Excel obat: ' + err.message);
+      } finally {
+        event.target.value = '';
+      }
+    };
+
+    // =========================================================================
+    // CRUD & EXCEL KESEHATAN SISWA
+    // =========================================================================
+    window.saveSiswa = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const editId = (fd.get('id') || '').toString().trim();
+      const payload = {
+        nis: fd.get('nis'),
+        nama_siswa: fd.get('nama_siswa'),
+        kelas: fd.get('kelas'),
+        golongan_darah: fd.get('golongan_darah'),
+        tinggi_badan: Number(fd.get('tinggi_badan')),
+        berat_badan: Number(fd.get('berat_badan')),
+        alergi: fd.get('alergi') || 'Tidak ada'
+      };
+
+      try {
+        if (editId) {
+          if (IS_PREVIEW) {
+            const idx = dbState.siswa_kesehatan.findIndex(s => s.id === editId);
+            if (idx >= 0) dbState.siswa_kesehatan[idx] = { ...dbState.siswa_kesehatan[idx], ...payload };
+          } else {
+            const { data, error } = await supabase.from('siswa_kesehatan').update(payload).eq('id', editId).select().single();
+            if (error) throw error;
+            const idx = dbState.siswa_kesehatan.findIndex(s => s.id === editId);
+            if (idx >= 0) dbState.siswa_kesehatan[idx] = data;
+          }
+          showToast('Profil kesehatan siswa diperbarui');
+        } else {
+          if (IS_PREVIEW) {
+            payload.id = 'prev-' + Date.now();
+            dbState.siswa_kesehatan.push(payload);
+          } else {
+            const { data, error } = await supabase.from('siswa_kesehatan').insert([payload]).select().single();
+            if (error) throw error;
+            dbState.siswa_kesehatan.push(data);
+          }
+          showToast('Profil kesehatan siswa disimpan');
+        }
+        e.target.reset();
+        closeModal('modal-siswa');
+        updateSummaryWidgets();
+        renderCurrentView();
+      } catch (err) {
+        showToast('Gagal menyimpan data siswa: ' + err.message);
+      }
+    };
+
+    window.downloadTemplateSiswaExcel = () => {
+      try {
+        const templateRows = [
+          {
+            nis: '2026201',
+            nama_siswa: 'Budi Santoso',
+            kelas: 'X Merdeka 1',
+            golongan_darah: 'O',
+            tinggi_badan: 168,
+            berat_badan: 58,
+            alergi: 'Tidak ada'
+          },
+          {
+            nis: '2026202',
+            nama_siswa: 'Aisyah Putri',
+            kelas: 'XI IPA 2',
+            golongan_darah: 'A',
+            tinggi_badan: 156,
+            berat_badan: 47,
+            alergi: 'Alergi Udang & Debu'
+          }
+        ];
+        const ws = XLSX.utils.json_to_sheet(templateRows);
+        ws['!cols'] = [{ wch: 14 }, { wch: 26 }, { wch: 16 }, { wch: 16 }, { wch: 15 }, { wch: 15 }, { wch: 28 }];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Template_Siswa_UKS');
+        XLSX.writeFile(wb, 'Template_Kesehatan_Siswa_UKS.xlsx');
+        showToast('Template Excel siswa berhasil diunduh');
+      } catch (err) {
+        showToast('Gagal membuat template Excel: ' + err.message);
+      }
+    };
+
+    window.exportSiswaExcel = () => {
+      try {
+        if (dbState.siswa_kesehatan.length === 0) {
+          showToast('Belum ada data kesehatan siswa untuk diekspor');
+          return;
+        }
+        const exportRows = dbState.siswa_kesehatan.map((s, idx) => {
+          const tbMeter = Number(s.tinggi_badan) / 100;
+          const bmiVal = tbMeter > 0 ? Number((Number(s.berat_badan) / (tbMeter * tbMeter)).toFixed(1)) : 0;
+          let kategoriBmi = 'Normal';
+          if (bmiVal > 0 && bmiVal < 18.5) kategoriBmi = 'Kurus';
+          else if (bmiVal >= 25) kategoriBmi = 'Berlebih';
+
+          return {
+            No: idx + 1,
+            NIS: s.nis,
+            Nama_Siswa: s.nama_siswa,
+            Kelas: s.kelas,
+            Golongan_Darah: s.golongan_darah || '-',
+            Tinggi_Badan_cm: Number(s.tinggi_badan) || 0,
+            Berat_Badan_kg: Number(s.berat_badan) || 0,
+            Nilai_BMI: bmiVal || '-',
+            Kategori_BMI: bmiVal ? kategoriBmi : '-',
+            Riwayat_Alergi: s.alergi || 'Tidak ada'
+          };
+        });
+        const ws = XLSX.utils.json_to_sheet(exportRows);
+        ws['!cols'] = [{ wch: 6 }, { wch: 14 }, { wch: 26 }, { wch: 16 }, { wch: 16 }, { wch: 18 }, { wch: 18 }, { wch: 12 }, { wch: 15 }, { wch: 28 }];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Kesehatan_Siswa');
+        const tgl = new Date().toISOString().slice(0, 10);
+        XLSX.writeFile(wb, `Data_Kesehatan_Siswa_UKS_${tgl}.xlsx`);
+        showToast('Data kesehatan siswa berhasil diekspor ke Excel');
+      } catch (err) {
+        showToast('Gagal mengekspor Excel: ' + err.message);
+      }
+    };
+
+    window.importSiswaExcel = async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: 'array' });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rawRows = XLSX.utils.sheet_to_json(firstSheet);
+
+        if (!rawRows || rawRows.length === 0) {
+          throw new Error('File Excel kosong atau format kolom tidak sesuai.');
+        }
+
+        const formattedPayloads = rawRows
+          .map(row => {
+            const nis = (row.nis || row.NIS || '').toString().trim();
+            const nama = (row.nama_siswa || row.Nama_Siswa || row['Nama Siswa'] || '').toString().trim();
+            if (!nis || !nama) return null;
+            return {
+              nis: nis,
+              nama_siswa: nama,
+              kelas: (row.kelas || row.Kelas || '-').toString().trim(),
+              golongan_darah: (row.golongan_darah || row.Golongan_Darah || row['Golongan Darah'] || '-').toString().trim(),
+              tinggi_badan: Number(row.tinggi_badan ?? row.Tinggi_Badan_cm ?? row['Tinggi Badan'] ?? 0) || 0,
+              berat_badan: Number(row.berat_badan ?? row.Berat_Badan_kg ?? row['Berat Badan'] ?? 0) || 0,
+              alergi: (row.alergi || row.Riwayat_Alergi || row['Riwayat Alergi'] || 'Tidak ada').toString().trim()
+            };
+          })
+          .filter(Boolean);
+
+        if (formattedPayloads.length === 0) {
+          throw new Error('Kolom nis dan nama_siswa tidak ditemukan pada file Excel.');
+        }
+
+        if (IS_PREVIEW) {
+          formattedPayloads.forEach((item, idx) => {
+            const existingIdx = dbState.siswa_kesehatan.findIndex(s => s.nis === item.nis);
+            if (existingIdx >= 0) {
+              dbState.siswa_kesehatan[existingIdx] = { ...dbState.siswa_kesehatan[existingIdx], ...item };
+            } else {
+              dbState.siswa_kesehatan.push({
+                ...item,
+                id: 'prev-sis-' + Date.now() + '-' + idx
+              });
+            }
+          });
+        } else {
+          const { data, error } = await supabase
+            .from('siswa_kesehatan')
+            .upsert(formattedPayloads, { onConflict: 'nis' })
+            .select();
+          if (error) throw error;
+          if (data) {
+            data.forEach(saved => {
+              const existingIdx = dbState.siswa_kesehatan.findIndex(s => s.nis === saved.nis);
+              if (existingIdx >= 0) {
+                dbState.siswa_kesehatan[existingIdx] = saved;
+              } else {
+                dbState.siswa_kesehatan.push(saved);
+              }
+            });
+          }
+        }
+
+        updateSummaryWidgets();
+        renderCurrentView();
+        showToast(`Berhasil mengimpor ${formattedPayloads.length} data kesehatan siswa`);
+      } catch (err) {
+        showToast('Gagal impor Excel siswa: ' + err.message);
+      } finally {
+        event.target.value = '';
+      }
+    };
+
+    // =========================================================================
+    // CRUD & EXCEL JADWAL & PETUGAS
+    // =========================================================================
+    window.savePetugas = async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const payload = {
+        nama_lengkap: fd.get('nama_lengkap'),
+        username: fd.get('username'),
+        password: fd.get('password'),
+        kelas_jabatan: fd.get('kelas_jabatan'),
+        hari_piket: fd.get('hari_piket')
+      };
+
+      try {
+        if (IS_PREVIEW) {
+          payload.id = 'prev-' + Date.now();
+          dbState.petugas_uks.push(payload);
+        } else {
+          const { data, error } = await supabase.from('petugas_uks').insert([payload]).select().single();
+          if (error) throw error;
+          dbState.petugas_uks.push(data);
+        }
+        e.target.reset();
+        closeModal('modal-petugas');
+        updateSummaryWidgets();
+        renderCurrentView();
+        showToast('Akun Kader PMR berhasil ditambahkan');
+      } catch (err) {
+        showToast('Gagal menambah kader: ' + err.message);
+      }
+    };
+
+    window.downloadTemplatePetugasExcel = () => {
+      try {
+        const templateRows = [
+          {
+            username: 'kader_dina',
+            password: '123',
+            nama_lengkap: 'Dina Maharani',
+            kelas_jabatan: 'XI IPA 1 - Seksi Obat',
+            hari_piket: 'Rabu'
+          },
+          {
+            username: 'kader_farhan',
+            password: '123',
+            nama_lengkap: 'Farhan Maulana',
+            kelas_jabatan: 'X Merdeka 2 - Anggota PMR',
+            hari_piket: 'Kamis'
+          }
+        ];
+        const ws = XLSX.utils.json_to_sheet(templateRows);
+        ws['!cols'] = [{ wch: 18 }, { wch: 15 }, { wch: 26 }, { wch: 28 }, { wch: 15 }];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Template_Petugas_UKS');
+        XLSX.writeFile(wb, 'Template_Jadwal_Petugas_UKS.xlsx');
+        showToast('Template Excel petugas berhasil diunduh');
+      } catch (err) {
+        showToast('Gagal membuat template Excel: ' + err.message);
+      }
+    };
+
+    window.exportPetugasExcel = () => {
+      try {
+        if (dbState.petugas_uks.length === 0) {
+          showToast('Belum ada data petugas untuk diekspor');
+          return;
+        }
+        const exportRows = dbState.petugas_uks.map((p, idx) => ({
+          No: idx + 1,
+          Username: p.username,
+          Password: p.password,
+          Nama_Lengkap: p.nama_lengkap,
+          Kelas_Jabatan: p.kelas_jabatan || '-',
+          Hari_Piket: p.hari_piket || 'Senin'
+        }));
+        const ws = XLSX.utils.json_to_sheet(exportRows);
+        ws['!cols'] = [{ wch: 6 }, { wch: 18 }, { wch: 15 }, { wch: 26 }, { wch: 28 }, { wch: 15 }];
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Jadwal_Petugas');
+        const tgl = new Date().toISOString().slice(0, 10);
+        XLSX.writeFile(wb, `Data_Jadwal_Petugas_UKS_${tgl}.xlsx`);
+        showToast('Data jadwal & petugas berhasil diekspor ke Excel');
+      } catch (err) {
+        showToast('Gagal mengekspor Excel: ' + err.message);
+      }
+    };
+
+    window.importPetugasExcel = async (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      try {
+        const buffer = await file.arrayBuffer();
+        const workbook = XLSX.read(buffer, { type: 'array' });
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const rawRows = XLSX.utils.sheet_to_json(firstSheet);
+
+        if (!rawRows || rawRows.length === 0) {
+          throw new Error('File Excel kosong atau format kolom tidak sesuai.');
+        }
+
+        const formattedPayloads = rawRows
+          .map(row => {
+            const username = (row.username || row.Username || '').toString().trim();
+            const nama = (row.nama_lengkap || row.Nama_Lengkap || row['Nama Lengkap'] || '').toString().trim();
+            if (!username || !nama) return null;
+            return {
+              username: username,
+              password: (row.password || row.Password || '123456').toString().trim(),
+              nama_lengkap: nama,
+              kelas_jabatan: (row.kelas_jabatan || row.Kelas_Jabatan || row['Kelas Jabatan'] || 'Anggota PMR').toString().trim(),
+              hari_piket: (row.hari_piket || row.Hari_Piket || row['Hari Piket'] || 'Senin').toString().trim()
+            };
+          })
+          .filter(Boolean);
+
+        if (formattedPayloads.length === 0) {
+          throw new Error('Kolom username dan nama_lengkap tidak ditemukan pada file Excel.');
+        }
+
+        if (IS_PREVIEW) {
+          formattedPayloads.forEach((item, idx) => {
+            const existingIdx = dbState.petugas_uks.findIndex(p => p.username === item.username);
+            if (existingIdx >= 0) {
+              dbState.petugas_uks[existingIdx] = { ...dbState.petugas_uks[existingIdx], ...item };
+            } else {
+              dbState.petugas_uks.push({
+                ...item,
+                id: 'prev-pet-' + Date.now() + '-' + idx
+              });
+            }
+          });
+        } else {
+          const { data, error } = await supabase
+            .from('petugas_uks')
+            .upsert(formattedPayloads, { onConflict: 'username' })
+            .select();
+          if (error) throw error;
+          if (data) {
+            data.forEach(saved => {
+              const existingIdx = dbState.petugas_uks.findIndex(p => p.username === saved.username);
+              if (existingIdx >= 0) {
+                dbState.petugas_uks[existingIdx] = saved;
+              } else {
+                dbState.petugas_uks.push(saved);
+              }
+            });
+          }
+        }
+
+        updateSummaryWidgets();
+        renderCurrentView();
+        showToast(`Berhasil mengimpor ${formattedPayloads.length} akun petugas/kader`);
+      } catch (err) {
+        showToast('Gagal impor Excel petugas: ' + err.message);
+      } finally {
+        event.target.value = '';
+      }
+    };
+
+    window.deleteRecord = async (tableName, id) => {
+      try {
+        if (!IS_PREVIEW) {
+          const { error } = await supabase.from(tableName).delete().eq('id', id);
+          if (error) throw error;
+        }
+        dbState[tableName] = dbState[tableName].filter(item => item.id !== id);
+        updateSummaryWidgets();
+        renderCurrentView();
+        showToast('Data berhasil dihapus');
+      } catch (err) {
+        showToast('Gagal menghapus data: ' + err.message);
+      }
+    };
+
+    // =========================================================================
+    // WIDGET PANEL KANAN & INDIKATOR STATISTIK
+    // =========================================================================
+    function updateSummaryWidgets() {
+      const istirahatCount = dbState.kunjungan_uks.filter(k => k.status_akhir === 'Istirahat di UKS').length;
+      document.getElementById('header-active-patients').textContent = `${istirahatCount} Siswa Istirahat`;
+      document.getElementById('header-today-date').textContent = new Date().toLocaleDateString('id-ID', {
+        weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'
+      });
+
+      // Update 4 Mini Metrics di Panel Kanan
+      const mVisits = document.getElementById('right-metric-visits');
+      const mRest = document.getElementById('right-metric-rest');
+      const mMeds = document.getElementById('right-metric-meds');
+      const mStudents = document.getElementById('right-metric-students');
+      if (mVisits) mVisits.textContent = dbState.kunjungan_uks.length;
+      if (mRest) mRest.textContent = istirahatCount;
+      if (mMeds) mMeds.textContent = dbState.stok_obat.length;
+      if (mStudents) mStudents.textContent = dbState.siswa_kesehatan.length;
+
+      const totalObat = dbState.stok_obat.length;
+      const batasStok = Number(appSettings.batas_stok_menipis) || 5;
+      const obatAman = dbState.stok_obat.filter(o => Number(o.stok) > batasStok).length;
+      const pct = totalObat === 0 ? 100 : Math.round((obatAman / totalObat) * 100);
+      document.getElementById('sidebar-stock-percent').textContent = `${pct}%`;
+      document.getElementById('sidebar-stock-bar').style.width = `${pct}%`;
+
+      const hariIndo = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][new Date().getDay()];
+      const piketToday = dbState.petugas_uks.find(p => p.hari_piket === hariIndo);
+      document.getElementById('today-piket-name').textContent = piketToday ? piketToday.nama_lengkap : appSettings.nama_pembina;
+
+      const listContainer = document.getElementById('top-complaints-list');
+      const counts = {};
+      dbState.kunjungan_uks.forEach(k => {
+        const key = k.keluhan || 'Lainnya';
+        counts[key] = (counts[key] || 0) + 1;
+      });
+      const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3);
+
+      if (sorted.length === 0) {
+        listContainer.innerHTML = `
+          <div class="bg-mintsurface rounded-2xl p-4 text-center text-xs text-slate-400 border border-mintborder">
+            Belum ada statistik keluhan
+          </div>
+        `;
+      } else {
+        listContainer.innerHTML = sorted.map(([keluhan, total], idx) => `
+          <div class="bg-mintsurface/80 hover:bg-mintsurface rounded-2xl p-3 border border-mintborder flex items-center justify-between transition-colors">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-full ${idx === 0 ? 'bg-medteal text-white' : 'bg-white text-medteal border border-mintborder'} flex items-center justify-center shrink-0">
+                <i data-lucide="${idx === 0 ? 'activity' : 'pill'}" class="w-4 h-4"></i>
+              </div>
+              <div class="truncate">
+                <p class="text-xs font-bold text-slate-800 truncate">${escapeHTML(keluhan)}</p>
+                <p class="text-[10px] font-medium text-medteal">${total}x tercatat <span class="text-slate-400">&bull; #${idx + 1}</span></p>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${idx === 0 ? 'bg-coral text-white' : 'bg-white text-slate-700 border border-mintborder'} shrink-0">${total}</span>
+          </div>
+        `).join('');
+      }
+      lucide.createIcons();
+    }
+
+    function setupCalendarWidget() {
+      const now = new Date();
+      const monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      document.getElementById('calendar-month-label').textContent = `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+
+      const grid = document.getElementById('mini-calendar-grid');
+      const year = now.getFullYear();
+      const month = now.getMonth();
+      const firstDay = new Date(year, month, 1).getDay();
+      const startOffset = firstDay === 0 ? 6 : firstDay - 1;
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const today = now.getDate();
+
+      let cells = '';
+      for (let i = 0; i < startOffset; i++) {
+        cells += `<span class="py-1.5 text-slate-300"></span>`;
+      }
+      for (let d = 1; d <= daysInMonth; d++) {
+        if (d === today) {
+          cells += `<span class="py-1.5 rounded-full bg-medteal text-white font-extrabold shadow-sm relative">${d}<span class="w-1 h-1 rounded-full bg-white absolute bottom-0.5 left-1/2 -translate-x-1/2"></span></span>`;
+        } else {
+          cells += `<span class="py-1.5 rounded-full hover:bg-medteal-soft hover:text-medteal cursor-default transition-colors">${d}</span>`;
+        }
+      }
+      grid.innerHTML = cells;
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-message').textContent = msg;
+      box.classList.remove('hidden');
+      lucide.createIcons();
+      setTimeout(() => box.classList.add('hidden'), 3000);
+    }
+  </script>
+</body>
+</html>
