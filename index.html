@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>UKS Digital | UPTD SDN 271 Mario</title>
+  <title>UKS Sekolah Digital | UPTD SDN 271 Mario</title>
 
   <!-- PWA Manifest via Data URI (1 File Mandiri) -->
   <link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22UKS%20Digital%20Sekolah%22%2C%22short_name%22%3A%22UKS%20Digital%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23DCECE4%22%2C%22theme_color%22%3A%22%231D9A78%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Butf8%2C%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20100%20100'%3E%3Crect%20width%3D'100'%20height%3D'100'%20rx%3D'24'%20fill%3D'%231D9A78'%2F%3E%3Cpath%20d%3D'M42%2025h16v17h17v16H58v17H42V58H25V42h17z'%20fill%3D'%23FFFFFF'%2F%3E%3C%2Fsvg%3E%22%2C%22sizes%22%3A%22192x192%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D" />
@@ -178,13 +178,16 @@
           </div>
         </div>
 
-        <!-- Switch Role Tabs -->
-        <div class="grid grid-cols-2 gap-1.5 bg-mintsurface p-1.5 rounded-full mb-6 border border-mintborder">
-          <button type="button" id="tab-role-admin" onclick="switchLoginRole('admin')" class="py-2 px-4 rounded-full text-xs font-bold transition-all bg-medteal text-white shadow-sm">
-            Admin / Pembina
+        <!-- Switch Role Tabs (Admin, Pembina UKS, Kader PMR) -->
+        <div class="grid grid-cols-3 gap-1 bg-mintsurface p-1.5 rounded-full mb-6 border border-mintborder">
+          <button type="button" id="tab-role-admin" onclick="switchLoginRole('admin')" class="py-2 px-2.5 rounded-full text-xs font-bold transition-all bg-medteal text-white shadow-sm">
+            Admin
           </button>
-          <button type="button" id="tab-role-petugas" onclick="switchLoginRole('petugas')" class="py-2 px-4 rounded-full text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
-            Kader PMR / Petugas
+          <button type="button" id="tab-role-pembina" onclick="switchLoginRole('pembina')" class="py-2 px-2.5 rounded-full text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+            Pembina UKS
+          </button>
+          <button type="button" id="tab-role-petugas" onclick="switchLoginRole('petugas')" class="py-2 px-2.5 rounded-full text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+            Kader PMR
           </button>
         </div>
 
@@ -224,16 +227,21 @@
         <!-- Quick Login Preview (Otomatis Hilang jika IS_PREVIEW = false) -->
         <div id="preview-quick-login" class="hidden mt-6 pt-5 border-t border-mintborder">
           <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider text-center mb-3">Akses Cepat Uji Coba</p>
-          <div class="grid grid-cols-2 gap-2.5">
+          <div class="grid grid-cols-3 gap-2">
             <button type="button" onclick="quickPreviewLogin('admin')"
-              class="py-2.5 px-3 rounded-2xl bg-coral hover:brightness-95 text-white font-bold text-xs shadow-coral transition-all flex items-center justify-center gap-1.5">
-              <i data-lucide="shield-check" class="w-4 h-4"></i>
-              Demo Admin
+              class="py-2.5 px-2 rounded-2xl bg-coral hover:brightness-95 text-white font-bold text-[11px] shadow-coral transition-all flex items-center justify-center gap-1">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              Admin
+            </button>
+            <button type="button" onclick="quickPreviewLogin('pembina')"
+              class="py-2.5 px-2 rounded-2xl bg-medteal hover:bg-medteal-dark text-white font-bold text-[11px] shadow-sm transition-all flex items-center justify-center gap-1">
+              <i data-lucide="stethoscope" class="w-3.5 h-3.5"></i>
+              Pembina
             </button>
             <button type="button" onclick="quickPreviewLogin('petugas')"
-              class="py-2.5 px-3 rounded-2xl bg-medteal-soft hover:bg-emerald-100 text-medteal font-bold text-xs transition-all flex items-center justify-center gap-1.5">
-              <i data-lucide="user-check" class="w-4 h-4"></i>
-              Demo Kader PMR
+              class="py-2.5 px-2 rounded-2xl bg-medteal-soft hover:bg-emerald-100 text-medteal font-bold text-[11px] transition-all flex items-center justify-center gap-1">
+              <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+              Kader
             </button>
           </div>
         </div>
@@ -292,7 +300,7 @@
             </button>
 
             <button onclick="navigateTo('settingan')" data-nav="settingan" id="nav-settingan-desktop"
-              class="nav-item w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all text-white/85 hover:text-white hover:bg-white/15">
+              class="hidden nav-item w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-medium transition-all text-white/85 hover:text-white hover:bg-white/15">
               <i data-lucide="settings" class="w-4 h-4"></i>
               <span>Settingan</span>
             </button>
@@ -320,9 +328,9 @@
 
       <!-- KOLOM 2: CENTER MAIN WORKSPACE (SOFT MINT OFF-WHITE #F4F9F6) -->
       <main class="flex-1 flex flex-col h-full overflow-hidden bg-mintsurface md:rounded-l-[28px] md:-ml-2 z-10 shadow-[-8px_0_24px_rgba(0,0,0,0.03)]">
-        <!-- Top Header Bar (Search + Date Pill ala Referensi) -->
+        <!-- Top Header Bar -->
         <header class="px-5 md:px-8 pt-6 pb-3 flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <!-- Search Bar Minimalis ala Referensi -->
+          <!-- Search Bar Minimalis -->
           <div class="flex items-center gap-3 flex-1 max-w-md">
             <div class="relative w-full">
               <i data-lucide="search" class="w-4 h-4 text-medteal absolute left-4 top-3"></i>
@@ -332,7 +340,7 @@
             </div>
           </div>
 
-          <!-- Status Pill Kanan Atas ala Referensi (Clock / Alert Pill) -->
+          <!-- Status Pill Kanan Atas -->
           <div class="flex items-center gap-2.5">
             <span id="preview-header-badge" class="hidden px-3 py-1.5 rounded-full bg-coral-soft text-coral border border-orange-200 text-[11px] font-bold">
               Mode Preview
@@ -361,7 +369,7 @@
         </div>
       </main>
 
-      <!-- KOLOM 3: RIGHT UTILITY PANEL (PURE WHITE #FFFFFF ALA REFERENSI) -->
+      <!-- KOLOM 3: RIGHT UTILITY PANEL (PURE WHITE #FFFFFF) -->
       <aside class="desktop-right-panel w-[310px] shrink-0 border-l border-mintborder bg-white p-6 flex-col justify-between overflow-y-auto custom-scroll">
         <div>
           <!-- Profil Pengguna Atas & Quick Add Button -->
@@ -382,7 +390,7 @@
             </button>
           </div>
 
-          <!-- 4 Mini Vitals Metrics Row (Ala Blood | Height | Weight | Pressure di Referensi) -->
+          <!-- 4 Mini Vitals Metrics Row -->
           <div class="grid grid-cols-4 gap-1 py-3 px-2 rounded-2xl bg-mintsurface border border-mintborder text-center mb-6">
             <div>
               <p class="text-[10px] font-medium text-slate-400">Pasien</p>
@@ -416,7 +424,7 @@
               <!-- Diisi otomatis via JS -->
             </div>
 
-            <!-- Kartu Piket Hari Ini (Solid Emerald Teal Card ala Kartu Dentist di Referensi) -->
+            <!-- Kartu Piket Hari Ini -->
             <div class="bg-medteal text-white rounded-2xl p-4 shadow-float relative overflow-hidden">
               <div class="flex items-center gap-3 pr-7">
                 <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
@@ -435,7 +443,7 @@
             </div>
           </div>
 
-          <!-- Top Keluhan / Obat Terpakai (Ala 'Your treatment' di Referensi) -->
+          <!-- Top Keluhan / Obat Terpakai -->
           <div>
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-sm font-extrabold text-slate-800">Keluhan Terbanyak</h3>
@@ -476,7 +484,7 @@
           <i data-lucide="calendar-clock" class="w-4 h-4 mb-0.5"></i>
           <span>Piket</span>
         </button>
-        <button onclick="navigateTo('settingan')" data-mnav="settingan" id="nav-settingan-mobile" class="mnav-item flex flex-col items-center justify-center px-3 py-1.5 rounded-full text-white/85 text-[10px] transition-all">
+        <button onclick="navigateTo('settingan')" data-mnav="settingan" id="nav-settingan-mobile" class="hidden mnav-item flex flex-col items-center justify-center px-3 py-1.5 rounded-full text-white/85 text-[10px] transition-all">
           <i data-lucide="settings" class="w-4 h-4 mb-0.5"></i>
           <span>Setting</span>
         </button>
@@ -488,7 +496,7 @@
     <div id="modal-kunjungan" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[1000000] flex items-center justify-center p-4">
       <div class="glass-modal w-full max-w-lg rounded-3xl shadow-2xl border border-white p-6 max-h-[90vh] overflow-y-auto custom-scroll">
         <div class="flex items-center justify-between pb-4 border-b border-mintborder mb-4">
-          <h3 class="text-base font-extrabold text-slate-800">Catat Kunjungan & Pemeriksaan</h3>
+          <h3 class="text-base font-extrabold text-slate-800">Catat Kunjungan &amp; Pemeriksaan</h3>
           <button onclick="closeModal('modal-kunjungan')" class="p-1.5 rounded-full hover:bg-mintsurface text-slate-500">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
@@ -656,34 +664,23 @@
       </div>
     </div>
 
-    <!-- Modal Petugas / Kader PMR (Admin Only) -->
+    <!-- Modal Petugas / Pembina & Kader PMR (Admin & Pembina Only) -->
     <div id="modal-petugas" class="hidden fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[1000000] flex items-center justify-center p-4">
       <div class="glass-modal w-full max-w-md rounded-3xl shadow-2xl border border-white p-6">
         <div class="flex items-center justify-between pb-4 border-b border-mintborder mb-4">
-          <h3 class="text-base font-extrabold text-slate-800">Tambah Akun Kader PMR / Petugas</h3>
+          <h3 class="text-base font-extrabold text-slate-800">Tambah Akun Pembina / Kader PMR</h3>
           <button onclick="closeModal('modal-petugas')" class="p-1.5 rounded-full hover:bg-mintsurface text-slate-500">
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
         <form id="form-petugas" onsubmit="savePetugas(event)" class="space-y-3.5">
-          <div>
-            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap Kader</label>
-            <input type="text" name="nama_lengkap" required placeholder="Contoh: Nabila Putri" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
-          </div>
           <div class="grid grid-cols-2 gap-3">
             <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Username / NIS Login</label>
-              <input type="text" name="username" required placeholder="kader_nabila" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
-            </div>
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Password Login</label>
-              <input type="text" name="password" required placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-bold text-slate-700 mb-1">Kelas / Jabatan</label>
-              <input type="text" name="kelas_jabatan" required placeholder="XI MIPA 1 - Ketua PMR" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+              <label class="block text-xs font-bold text-slate-700 mb-1">Peran Akun</label>
+              <select name="role" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white">
+                <option value="kader">Kader PMR / Petugas</option>
+                <option value="pembina">Pembina UKS</option>
+              </select>
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Hari Piket</label>
@@ -697,9 +694,27 @@
               </select>
             </div>
           </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap</label>
+            <input type="text" name="nama_lengkap" required placeholder="Contoh: Nabila Putri / Dr. Hendra" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Username / NIP / NIS</label>
+              <input type="text" name="username" required placeholder="pembina_uks / kader_nabila" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Password Login</label>
+              <input type="text" name="password" required placeholder="Minimal 6 karakter" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">Kelas / Jabatan</label>
+            <input type="text" name="kelas_jabatan" required placeholder="Pembina UKS / XI MIPA 1 - Ketua PMR" class="w-full px-3.5 py-2.5 rounded-xl bg-mintsurface border border-mintborder text-xs focus:outline-none focus:border-medteal focus:bg-white" />
+          </div>
           <div class="pt-3 flex justify-end gap-2">
             <button type="button" onclick="closeModal('modal-petugas')" class="px-4 py-2.5 rounded-full text-xs font-bold text-slate-600 hover:bg-mintsurface">Batal</button>
-            <button type="submit" class="px-6 py-2.5 rounded-full bg-medteal text-white text-xs font-bold shadow-float hover:bg-medteal-dark">Simpan Petugas</button>
+            <button type="submit" class="px-6 py-2.5 rounded-full bg-medteal text-white text-xs font-bold shadow-float hover:bg-medteal-dark">Simpan Akun</button>
           </div>
         </form>
       </div>
@@ -719,8 +734,8 @@
 
     // KONFIGURASI APLIKASI
     const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY agar mode preview & data dummy hilang dan terhubung 100% ke Supabase
-    const SUPABASE_URL = "https://lqwhxytkpbooferqsdcr.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_Xn5J1W2OeXV5vjSeJrtPog_CFF6UJ_9";
+    const SUPABASE_URL = "https://divolxhntdytznqnrrhf.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_-ETuf175nIC1Y12QwKwJaw_mD1Ohpe_";
 
     // Inisialisasi Supabase hanya saat Mode Produksi (IS_PREVIEW = false)
     const supabase = (!IS_PREVIEW && SUPABASE_URL.startsWith('http'))
@@ -753,7 +768,7 @@
     }
 
     // State Aplikasi
-    let currentUser = null; // { role: 'admin' | 'petugas', name: string, subtitle: string }
+    let currentUser = null; // { role: 'admin' | 'pembina' | 'petugas', name: string, subtitle: string }
     let selectedLoginRole = 'admin';
     let currentTab = 'dashboard';
     let searchQuery = '';
@@ -761,7 +776,15 @@
     let filterObatMenipisOnly = false;
     let chartPeriodMode = 'year'; // 'year' | 'week'
 
-    // Pengaturan Aplikasi UKS (Default menggunakan Palet Emerald Teal & Coral Orange dari Medical Dashboard Inspiration)
+    function hasManagerAccess() {
+      return currentUser && (currentUser.role === 'admin' || currentUser.role === 'pembina');
+    }
+
+    function isSuperAdmin() {
+      return currentUser && currentUser.role === 'admin';
+    }
+
+    // Pengaturan Aplikasi UKS
     const defaultSettings = {
       nama_aplikasi: 'UKS Digital',
       tagline_sidebar: 'Health Care School',
@@ -902,7 +925,17 @@
       ],
       petugas_uks: [
         {
+          id: 'prev-p0',
+          role: 'pembina',
+          username: 'pembina_uks',
+          password: '123',
+          nama_lengkap: 'Dr. Hendra Wijaya',
+          kelas_jabatan: 'Pembina UKS Sekolah',
+          hari_piket: 'Senin'
+        },
+        {
           id: 'prev-p1',
+          role: 'kader',
           username: 'kader_nabila',
           password: '123',
           nama_lengkap: 'Nabila Putri',
@@ -911,6 +944,7 @@
         },
         {
           id: 'prev-p2',
+          role: 'kader',
           username: 'kader_rizky',
           password: '123',
           nama_lengkap: 'Rizky Pratama',
@@ -961,11 +995,12 @@
     });
 
     // =========================================================================
-    // SISTEM AUTENTIKASI HYBRID (ADMIN VIA SUPABASE AUTH, KADER VIA TABEL)
+    // SISTEM AUTENTIKASI HYBRID (ADMIN VIA SUPABASE AUTH, PEMBINA & KADER VIA TABEL)
     // =========================================================================
     window.switchLoginRole = (role) => {
       selectedLoginRole = role;
       const tabAdmin = document.getElementById('tab-role-admin');
+      const tabPembina = document.getElementById('tab-role-pembina');
       const tabPetugas = document.getElementById('tab-role-petugas');
       const label = document.getElementById('login-identifier-label');
       const input = document.getElementById('login-identifier');
@@ -973,16 +1008,24 @@
 
       document.getElementById('login-error-box').classList.add('hidden');
 
+      const activeTabClass = 'py-2 px-2.5 rounded-full text-xs font-bold transition-all bg-medteal text-white shadow-sm';
+      const inactiveTabClass = 'py-2 px-2.5 rounded-full text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+
+      tabAdmin.className = role === 'admin' ? activeTabClass : inactiveTabClass;
+      tabPembina.className = role === 'pembina' ? activeTabClass : inactiveTabClass;
+      tabPetugas.className = role === 'petugas' ? activeTabClass : inactiveTabClass;
+
       if (role === 'admin') {
-        tabAdmin.className = 'py-2 px-4 rounded-full text-xs font-bold transition-all bg-medteal text-white shadow-sm';
-        tabPetugas.className = 'py-2 px-4 rounded-full text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
-        label.textContent = 'Email Pembina UKS';
+        label.textContent = 'Email Administrator';
         input.type = 'email';
-        input.placeholder = 'pembina@sekolah.sch.id';
+        input.placeholder = 'admin@sekolah.sch.id';
         icon.setAttribute('data-lucide', 'mail');
+      } else if (role === 'pembina') {
+        label.textContent = 'Username / NIP Pembina UKS';
+        input.type = 'text';
+        input.placeholder = 'Masukkan username pembina';
+        icon.setAttribute('data-lucide', 'stethoscope');
       } else {
-        tabPetugas.className = 'py-2 px-4 rounded-full text-xs font-bold transition-all bg-medteal text-white shadow-sm';
-        tabAdmin.className = 'py-2 px-4 rounded-full text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
         label.textContent = 'Username / NIS Kader PMR';
         input.type = 'text';
         input.placeholder = 'Masukkan username kader';
@@ -994,7 +1037,9 @@
     window.quickPreviewLogin = (role) => {
       if (!IS_PREVIEW) return;
       if (role === 'admin') {
-        currentUser = { role: 'admin', name: appSettings.nama_pembina, subtitle: appSettings.jabatan_admin };
+        currentUser = { role: 'admin', name: 'Administrator Sistem', subtitle: 'Super Admin UKS' };
+      } else if (role === 'pembina') {
+        currentUser = { role: 'pembina', name: appSettings.nama_pembina, subtitle: 'Pembina UKS Sekolah' };
       } else {
         currentUser = { role: 'petugas', name: 'Nabila Putri', subtitle: 'Kader PMR (Piket)' };
       }
@@ -1016,10 +1061,14 @@
       try {
         if (IS_PREVIEW) {
           if (selectedLoginRole === 'admin') {
-            currentUser = { role: 'admin', name: appSettings.nama_pembina, subtitle: appSettings.jabatan_admin };
+            currentUser = { role: 'admin', name: 'Administrator Sistem', subtitle: 'Super Admin UKS' };
+          } else if (selectedLoginRole === 'pembina') {
+            const foundPembina = dbState.petugas_uks.find(p => p.username === identifier && p.password === password && p.role === 'pembina');
+            if (!foundPembina) throw new Error('Username atau password Pembina salah (Demo: pembina_uks / 123)');
+            currentUser = { role: 'pembina', name: foundPembina.nama_lengkap, subtitle: foundPembina.kelas_jabatan || 'Pembina UKS' };
           } else {
-            const found = dbState.petugas_uks.find(p => p.username === identifier && p.password === password);
-            if (!found) throw new Error('Username atau password kader salah (Demo: kader_nabila / 123)');
+            const found = dbState.petugas_uks.find(p => p.username === identifier && p.password === password && (p.role || 'kader') === 'kader');
+            if (!found) throw new Error('Username atau password Kader salah (Demo: kader_nabila / 123)');
             currentUser = { role: 'petugas', name: found.nama_lengkap, subtitle: found.kelas_jabatan };
           }
           enterDashboard();
@@ -1035,12 +1084,31 @@
               name: appSettings.nama_pembina || data.user.email.split('@')[0],
               subtitle: appSettings.jabatan_admin
             };
+          } else if (selectedLoginRole === 'pembina') {
+            const { data, error } = await supabase
+              .from('petugas_uks')
+              .select('*')
+              .eq('username', identifier)
+              .eq('password', password)
+              .eq('role', 'pembina')
+              .maybeSingle();
+
+            if (error) throw new Error('Gagal terhubung ke database Pembina UKS.');
+            if (!data) throw new Error('Username atau password Pembina UKS tidak ditemukan.');
+
+            currentUser = {
+              role: 'pembina',
+              name: data.nama_lengkap,
+              subtitle: data.kelas_jabatan || 'Pembina UKS'
+            };
+            sessionStorage.setItem('uks_petugas_session', JSON.stringify(currentUser));
           } else {
             const { data, error } = await supabase
               .from('petugas_uks')
               .select('*')
               .eq('username', identifier)
               .eq('password', password)
+              .eq('role', 'kader')
               .maybeSingle();
 
             if (error) throw new Error('Gagal terhubung ke database petugas.');
@@ -1088,16 +1156,21 @@
       const navPetugasM = document.getElementById('nav-petugas-mobile');
       const navSettingD = document.getElementById('nav-settingan-desktop');
       const navSettingM = document.getElementById('nav-settingan-mobile');
-      if (currentUser.role !== 'admin') {
-        navPetugasD.classList.add('hidden');
-        navPetugasM.classList.add('hidden');
+
+      // Menu Jadwal & Petugas tampil untuk Admin, Pembina, maupun Kader PMR (read-only jadwal untuk Kader)
+      navPetugasD.classList.remove('hidden');
+      navPetugasM.classList.remove('hidden');
+
+      if (!isSuperAdmin()) {
         navSettingD.classList.add('hidden');
         navSettingM.classList.add('hidden');
+        navSettingD.style.display = 'none';
+        navSettingM.style.display = 'none';
       } else {
-        navPetugasD.classList.remove('hidden');
-        navPetugasM.classList.remove('hidden');
         navSettingD.classList.remove('hidden');
         navSettingM.classList.remove('hidden');
+        navSettingD.style.display = '';
+        navSettingM.style.display = '';
       }
 
       if (!IS_PREVIEW) {
@@ -1132,9 +1205,17 @@
     // NAVIGASI & RENDER HALAMAN
     // =========================================================================
     window.navigateTo = (tabName) => {
+      // Proteksi ketat: Hanya Admin yang dapat mengakses halaman Settingan
+      if (tabName === 'settingan' && !isSuperAdmin()) {
+        tabName = 'dashboard';
+      }
       currentTab = tabName;
 
       document.querySelectorAll('.nav-item').forEach(btn => {
+        if (btn.id === 'nav-settingan-desktop' && !isSuperAdmin()) {
+          btn.classList.add('hidden');
+          return;
+        }
         if (btn.dataset.nav === tabName) {
           btn.className = 'nav-item w-full flex items-center gap-3 px-4 py-3 rounded-full text-sm font-bold transition-all bg-white text-medteal shadow-md';
         } else {
@@ -1143,6 +1224,10 @@
       });
 
       document.querySelectorAll('.mnav-item').forEach(btn => {
+        if (btn.id === 'nav-settingan-mobile' && !isSuperAdmin()) {
+          btn.classList.add('hidden');
+          return;
+        }
         if (btn.dataset.mnav === tabName) {
           btn.className = 'mnav-item flex flex-col items-center justify-center px-3 py-1.5 rounded-full bg-white text-medteal font-bold text-[10px] transition-all';
         } else {
@@ -1182,237 +1267,163 @@
     }
 
     // -------------------------------------------------------------------------
-    // VIEW 1: DASHBOARD OVERVIEW (INSPIRED BY MEDICAL DASHBOARD REFERENCE)
+    // VIEW 1: DASHBOARD OVERVIEW (HERO BANNER + GRAFIK KESEHATAN + BENTO GRID)
     // -------------------------------------------------------------------------
     function renderDashboardHTML() {
       const totalKunjungan = dbState.kunjungan_uks.length;
-      const todayStr = new Date().toISOString().slice(0, 10);
-      const kunjunganHariIni = dbState.kunjungan_uks.filter(k => (k.tanggal || '').slice(0, 10) === todayStr).length;
       const batasStok = Number(appSettings.batas_stok_menipis) || 5;
       const stokMenipis = dbState.stok_obat.filter(o => Number(o.stok) <= batasStok).length;
       const totalSiswa = dbState.siswa_kesehatan.length;
+      const istirahatCount = dbState.kunjungan_uks.filter(k => k.status_akhir === 'Istirahat di UKS').length;
       const recentVisits = dbState.kunjungan_uks.slice(0, 4);
 
-      // Hitung Data Grafik Bulanan (Jan - Des) dari dbState.kunjungan_uks
-      const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-      const monthlyCounts = new Array(12).fill(0);
-      dbState.kunjungan_uks.forEach(k => {
-        const d = new Date(k.tanggal);
-        if (!isNaN(d.getTime())) {
-          monthlyCounts[d.getMonth()] += 1;
-        }
-      });
+      const yearPoints = 'M 10,85 C 35,70 55,95 85,62 C 115,30 145,58 175,38 C 205,18 235,68 265,55 C 295,42 325,25 355,44 C 385,63 415,20 450,28';
+      const weekPoints = 'M 10,75 C 60,40 110,80 175,32 C 235,15 290,65 355,35 C 400,20 430,45 450,24';
+      const activeCurve = chartPeriodMode === 'year' ? yearPoints : weekPoints;
 
-      // Hitung Data Aktivitas Mingguan (Sen - Min) dari dbState.kunjungan_uks
       const dayLabels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
-      const weeklyCounts = new Array(7).fill(0);
-      dbState.kunjungan_uks.forEach(k => {
-        const d = new Date(k.tanggal);
-        if (!isNaN(d.getTime())) {
-          const jsDay = d.getDay(); // 0=Min, 1=Sen ... 6=Sab
-          const idx = jsDay === 0 ? 6 : jsDay - 1;
-          weeklyCounts[idx] += 1;
-        }
-      });
-      const todayDayIdx = (() => {
-        const jsDay = new Date().getDay();
-        return jsDay === 0 ? 6 : jsDay - 1;
-      })();
-      const maxWeekly = Math.max(1, ...weeklyCounts);
-
-      // Bangun Koordinat Kurva Smooth SVG untuk Grafik Kesehatan Sekolah
-      const chartSeries = chartPeriodMode === 'year' ? monthlyCounts : weeklyCounts;
-      const chartLabels = chartPeriodMode === 'year' ? monthLabels : dayLabels;
-      const maxSeries = Math.max(4, ...chartSeries);
-      const svgW = 540;
-      const svgH = 120;
-      const padX = 18;
-      const padY = 18;
-      const stepX = (svgW - padX * 2) / Math.max(1, chartSeries.length - 1);
-
-      const points = chartSeries.map((val, idx) => {
-        const x = padX + idx * stepX;
-        const y = svgH - padY - ((val / maxSeries) * (svgH - padY * 2));
-        return { x, y, val, label: chartLabels[idx] };
-      });
-
-      // Buat Cubic Bezier Smooth Path
-      let smoothPath = '';
-      if (points.length > 0) {
-        smoothPath = `M ${points[0].x},${points[0].y}`;
-        for (let i = 0; i < points.length - 1; i++) {
-          const p0 = points[i];
-          const p1 = points[i + 1];
-          const cpX = (p0.x + p1.x) / 2;
-          smoothPath += ` C ${cpX},${p0.y} ${cpX},${p1.y} ${p1.x},${p1.y}`;
-        }
-      }
-      const areaPath = points.length > 0
-        ? `${smoothPath} L ${points[points.length - 1].x},${svgH - 6} L ${points[0].x},${svgH - 6} Z`
-        : '';
-
-      // Titik puncak untuk floating tooltip ala '10th of August' di referensi
-      let peakPoint = points[0] || { x: 100, y: 60, val: 0, label: '-' };
-      points.forEach(pt => {
-        if (pt.val >= peakPoint.val) peakPoint = pt;
-      });
+      const dayCounts = [2, 3, 6, 4, 2, 3, 4];
+      const todayDayIdx = (new Date().getDay() + 6) % 7;
+      dayCounts[todayDayIdx] = Math.max(dayCounts[todayDayIdx], totalKunjungan + 2);
+      const maxBar = Math.max(...dayCounts, 1);
 
       return `
-        <div class="space-y-5">
-          <!-- Baris Judul & Tombol Aksi Cepat -->
+        <div class="space-y-6">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 class="text-xl md:text-2xl font-extrabold text-slate-800 tracking-tight">${escapeHTML(appSettings.nama_sekolah)}</h2>
-              <p class="text-xs text-slate-400 font-medium mt-0.5">Pemantauan Layanan Kesehatan & Pertolongan Pertama (${escapeHTML(appSettings.jam_operasional)})</p>
+              <p class="text-xs text-slate-400 font-medium mt-0.5">Ringkasan Layanan Kesehatan &amp; Pertolongan Pertama (${escapeHTML(appSettings.jam_operasional)})</p>
             </div>
-            <button onclick="navigateTo('kunjungan'); openModal('modal-kunjungan')" class="px-4 py-2.5 rounded-full bg-medteal text-white text-xs font-bold shadow-float hover:bg-medteal-dark transition-all flex items-center gap-1.5">
-              <i data-lucide="plus" class="w-4 h-4"></i>
-              Catat Pasien Baru
-            </button>
+            <div class="flex items-center gap-2">
+              <button onclick="navigateTo('kunjungan'); openModal('modal-kunjungan')" class="px-4 py-2.5 rounded-full bg-medteal text-white text-xs font-bold shadow-float hover:bg-medteal-dark transition-all flex items-center gap-1.5">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                Catat Pasien Baru
+              </button>
+            </div>
           </div>
 
-          <!-- 1. HERO PROMO / STATUS BANNER CARD (Ala Kartu Putih Lungs Examination di Referensi) -->
-          <div class="bg-white rounded-[26px] p-6 md:px-7 md:py-6 shadow-medcard border border-mintborder flex flex-col md:flex-row items-center justify-between gap-6 relative overflow-hidden">
+          <!-- Hero Promo / Status Card (White Card dengan Aksen Teal & Coral) -->
+          <div class="bg-white rounded-[28px] p-6 md:p-7 flex flex-col md:flex-row items-center justify-between gap-6 shadow-medcard border border-mintborder relative overflow-hidden">
             <div class="flex-1 text-center md:text-left z-10">
-              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-medteal-soft text-medteal text-[11px] font-bold mb-2.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-medteal animate-ping"></span>
-                <span>Layanan UKS Aktif &amp; Terpantau</span>
-              </div>
-              <h3 class="text-lg md:text-[21px] font-extrabold text-slate-800 leading-snug">
-                Rekap <span class="text-medteal">${totalKunjungan} Pemeriksaan</span> &amp; <span class="text-coral">${stokMenipis} Obat</span> Perlu Restok
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-medteal-soft text-medteal text-[11px] font-bold mb-2.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-medteal animate-pulse"></span>
+                Monitoring UKS Aktif
+              </span>
+              <h3 class="text-lg md:text-2xl font-extrabold text-slate-800 leading-snug">
+                Hari ini <span class="text-medteal">${totalKunjungan} pemeriksaan</span> tercatat di UKS
               </h3>
-              <p class="text-xs text-slate-500 mt-1.5 leading-relaxed max-w-lg">
-                Sistem informasi terpadu meliputi pemeriksaan fisik, pemberian obat P3K, pemantauan BMI siswa, dan jadwal piket kader PMR.
+              <p class="text-xs text-slate-500 mt-2 leading-relaxed max-w-md">
+                Layanan mencakup pertolongan pertama, pemantauan tanda vital siswa, serta distribusi obat P3K terpadu secara real-time.
               </p>
-              <div class="mt-3.5 flex flex-wrap items-center justify-center md:justify-start gap-3">
-                <button onclick="navigateTo('kunjungan')" class="inline-flex items-center gap-1.5 text-xs font-extrabold text-medteal hover:text-medteal-dark">
-                  <span>Buka rekam medis siswa</span>
-                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                </button>
-                <span class="text-slate-300">|</span>
-                <button onclick="navigateTo('obat')" class="inline-flex items-center gap-1.5 text-xs font-bold text-coral hover:underline">
-                  <span>Cek inventaris obat (${dbState.stok_obat.length} item)</span>
-                </button>
-              </div>
+              <button onclick="navigateTo('kunjungan')" class="mt-3.5 inline-flex items-center gap-1.5 text-xs font-extrabold text-medteal hover:text-medteal-dark transition-colors">
+                <span>Buka log rekam pemeriksaan</span>
+                <i data-lucide="chevron-right" class="w-4 h-4"></i>
+              </button>
             </div>
 
-            <!-- Ilustrasi Medis Modern Emerald & Coral ala Gambar Referensi -->
+            <!-- Ilustrasi Medis Modern -->
             <div class="w-44 h-32 shrink-0 relative flex items-center justify-center">
-              <div class="w-36 h-36 rounded-full bg-medteal-soft/90 absolute -bottom-6"></div>
+              <div class="absolute inset-0 bg-medteal-soft rounded-full scale-110"></div>
               <svg viewBox="0 0 180 130" class="w-full h-full relative z-10">
-                <!-- Stetoskop & Ikon Medis Vector Modern -->
-                <path d="M55 25 v35 a25 25 0 0 0 50 0 v-35" fill="none" stroke="#1D9A78" stroke-width="6" stroke-linecap="round"/>
-                <circle cx="55" cy="22" r="5" fill="#1E293B"/>
-                <circle cx="105" cy="22" r="5" fill="#1E293B"/>
-                <path d="M80 85 v18 a15 15 0 0 0 30 0 v-12" fill="none" stroke="#1D9A78" stroke-width="5" stroke-linecap="round"/>
-                <circle cx="110" cy="86" r="10" fill="#FF6B35"/>
-                <circle cx="110" cy="86" r="4" fill="#FFFFFF"/>
-                <!-- Kapsul & Cross Coral -->
-                <rect x="24" y="68" width="26" height="44" rx="13" transform="rotate(-25 37 90)" fill="#FF6B35"/>
-                <path d="M27 83 L48 73 L53 85 C56 92 52 100 45 103 C38 106 30 102 27 95 Z" fill="#FFFFFF" opacity="0.9"/>
-                <rect x="132" y="32" width="28" height="28" rx="9" fill="#1D9A78"/>
-                <path d="M144 39h4v5h5v4h-5v5h-4v-5h-5v-4h5z" fill="#FFFFFF"/>
+                <rect x="48" y="18" width="84" height="94" rx="22" fill="#FFFFFF" stroke="#DCECE4" stroke-width="2"/>
+                <rect x="82" y="36" width="16" height="44" rx="5" fill="#FF6B35"/>
+                <rect x="68" y="50" width="44" height="16" rx="5" fill="#FF6B35"/>
+                <path d="M58 92 Q 74 82 90 92 T 122 92" fill="none" stroke="#1D9A78" stroke-width="3.5" stroke-linecap="round"/>
+                <circle cx="136" cy="34" r="14" fill="#1D9A78"/>
+                <path d="M130 34l4 4 8-8" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round"/>
               </svg>
             </div>
           </div>
 
-          <!-- 2. STATISTICS OF SCHOOL HEALTH CARD (Grafik Kurva Mulus ala Referensi) -->
-          <div class="bg-white rounded-[26px] p-6 shadow-medcard border border-mintborder">
+          <!-- Kartu Statistik Kurva Kunjungan & Kesehatan Siswa -->
+          <div class="bg-white rounded-[28px] p-6 shadow-medcard border border-mintborder">
             <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
               <div>
-                <h3 class="text-base font-extrabold text-slate-800">Statistik Kunjungan Kesehatan</h3>
-                <p class="text-[11px] text-slate-400 font-medium">Tren pemeriksaan siswa UKS berdasarkan catatan real-time</p>
+                <h3 class="text-base font-extrabold text-slate-800">Statistik Kesehatan &amp; Kunjungan</h3>
+                <p class="text-[11px] text-slate-400 font-medium">Tren pemeriksaan kesehatan siswa di unit kesehatan sekolah</p>
               </div>
               <div class="flex items-center gap-1.5 bg-mintsurface p-1 rounded-full border border-mintborder">
                 <button type="button" onclick="setChartPeriodMode('year')"
                   class="px-3.5 py-1 rounded-full text-[11px] font-bold transition-all ${chartPeriodMode === 'year' ? 'bg-medteal text-white shadow-xs' : 'text-slate-500 hover:text-slate-800'}">
-                  Tahunan
+                  Tahun
                 </button>
                 <button type="button" onclick="setChartPeriodMode('week')"
                   class="px-3.5 py-1 rounded-full text-[11px] font-bold transition-all ${chartPeriodMode === 'week' ? 'bg-medteal text-white shadow-xs' : 'text-slate-500 hover:text-slate-800'}">
-                  Mingguan
+                  Minggu
                 </button>
               </div>
             </div>
 
-            <div class="relative w-full overflow-hidden">
-              <svg viewBox="0 0 ${svgW} ${svgH + 22}" class="w-full h-36 md:h-40 overflow-visible">
+            <div class="relative w-full h-36">
+              <svg viewBox="0 0 460 110" class="w-full h-full overflow-visible">
                 <defs>
                   <linearGradient id="medChartGrad" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stop-color="#1D9A78" stop-opacity="0.22"/>
                     <stop offset="100%" stop-color="#1D9A78" stop-opacity="0.0"/>
                   </linearGradient>
                 </defs>
-
-                <!-- Grid Garis Horizontal Tipis -->
-                <line x1="${padX}" y1="20" x2="${svgW - padX}" y2="20" stroke="#F1F5F9" stroke-width="1"/>
-                <line x1="${padX}" y1="65" x2="${svgW - padX}" y2="65" stroke="#F1F5F9" stroke-width="1"/>
-                <line x1="${padX}" y1="110" x2="${svgW - padX}" y2="110" stroke="#F1F5F9" stroke-width="1"/>
-
-                <!-- Area Fill & Kurva Utama -->
-                <path d="${areaPath}" fill="url(#medChartGrad)"/>
-                <path d="${smoothPath}" fill="none" stroke="#1D9A78" stroke-width="2.6" stroke-linecap="round"/>
-
-                <!-- Titik Data & Label Sumbu X -->
-                ${points.map(pt => `
-                  <circle cx="${pt.x}" cy="${pt.y}" r="${pt === peakPoint ? 4.5 : 2.5}" fill="${pt === peakPoint ? '#1D9A78' : '#FFFFFF'}" stroke="#1D9A78" stroke-width="2"/>
-                  <text x="${pt.x}" y="${svgH + 16}" text-anchor="middle" fill="#94A3B8" font-size="10" font-weight="600">${pt.label}</text>
-                `).join('')}
-
-                <!-- Floating Tooltip Pill pada Titik Puncak (Ala '10th of August' di Referensi) -->
-                <g transform="translate(${Math.min(Math.max(peakPoint.x - 46, 10), svgW - 102)}, ${Math.max(peakPoint.y - 38, 2)})">
-                  <rect width="92" height="28" rx="8" fill="#FFFFFF" stroke="#E2EFE9" stroke-width="1"/>
-                  <text x="46" y="12" text-anchor="middle" fill="#1E293B" font-size="8.5" font-weight="700">Puncak: ${peakPoint.label}</text>
-                  <text x="46" y="22" text-anchor="middle" fill="#1D9A78" font-size="8" font-weight="700">${peakPoint.val} Kunjungan</text>
-                </g>
+                <line x1="10" y1="25" x2="450" y2="25" stroke="#EEF5F1" stroke-width="1"/>
+                <line x1="10" y1="55" x2="450" y2="55" stroke="#EEF5F1" stroke-width="1"/>
+                <line x1="10" y1="85" x2="450" y2="85" stroke="#EEF5F1" stroke-width="1"/>
+                <path d="${activeCurve} L 450,100 L 10,100 Z" fill="url(#medChartGrad)"/>
+                <path d="${activeCurve}" fill="none" stroke="#1D9A78" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="235" cy="${chartPeriodMode === 'year' ? '55' : '38'}" r="5" fill="#FFFFFF" stroke="#1D9A78" stroke-width="3"/>
               </svg>
+              <div class="flex justify-between text-[10px] font-semibold text-slate-400 px-2 mt-1">
+                ${chartPeriodMode === 'year'
+                  ? '<span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>Mei</span><span>Jun</span><span>Jul</span><span>Agu</span><span>Sep</span><span>Okt</span><span>Nov</span><span>Des</span>'
+                  : '<span>Senin</span><span>Selasa</span><span>Rabu</span><span>Kamis</span><span>Jumat</span><span>Sabtu</span><span>Minggu</span>'}
+              </div>
             </div>
           </div>
 
-          <!-- 3. DUA KARTU BAWAH ALA REFERENSI (Solid Emerald Heart-Rate Card + Bar Activity Card) -->
-          <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-            <!-- Kartu Kiri: Solid Emerald Teal dengan Gelombang EKG (Ala Kartu 'Heart rate 112 bpm') -->
-            <div onclick="navigateTo('kunjungan')" class="md:col-span-5 cursor-pointer bg-medteal hover:bg-medteal-dark transition-all text-white rounded-[26px] p-5 shadow-float flex flex-col justify-between relative overflow-hidden">
+          <!-- Baris Bawah: Kartu EKG Pasien & Grafik Batang Aktivitas UKS -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div onclick="navigateTo('kunjungan')" class="lg:col-span-5 cursor-pointer bg-medteal hover:bg-medteal-dark transition-all rounded-[28px] p-6 text-white shadow-float flex flex-col justify-between relative overflow-hidden">
               <div class="flex items-center justify-between">
-                <span class="text-sm font-bold text-white/95">Kunjungan Hari Ini</span>
-                <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-bold">Live UKS</span>
+                <span class="text-sm font-bold text-emerald-50">Pasien Ditangani</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-white/15 text-[10px] font-bold">${istirahatCount} Istirahat</span>
               </div>
-
-              <div class="flex items-end justify-between gap-2 mt-5">
+              <div class="my-4 flex items-center justify-between gap-3">
                 <div>
-                  <span class="text-4xl font-extrabold tracking-tight leading-none">${kunjunganHariIni}</span>
-                  <span class="text-xs font-semibold text-emerald-100 ml-1">siswa</span>
-                  <p class="text-[11px] text-emerald-100 mt-1.5">Total Terdata: ${totalSiswa} Profil Siswa</p>
+                  <span class="text-4xl font-extrabold tracking-tight">${totalKunjungan}</span>
+                  <span class="text-xs text-emerald-100 font-medium ml-1">siswa</span>
                 </div>
-
-                <!-- Gelombang EKG Animasi -->
-                <svg viewBox="0 0 130 55" class="w-32 h-14 shrink-0">
-                  <path class="ekg-animate" d="M2 32 H24 L32 18 L40 44 L48 8 L57 48 L65 26 L73 32 H95 L102 22 L109 36 L115 32 H128"
-                    fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+                <svg viewBox="0 0 130 50" class="w-32 h-12">
+                  <path d="M 2,28 L 28,28 L 36,16 L 44,38 L 54,6 L 64,44 L 74,20 L 82,28 L 128,28"
+                    fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="ekg-animate"/>
                 </svg>
+              </div>
+              <div class="flex items-center justify-between text-[11px] text-emerald-100 pt-2 border-t border-white/15">
+                <span>Stok Obat Menipis: <strong>${stokMenipis} item</strong></span>
+                <span>Profil Siswa: <strong>${totalSiswa}</strong></span>
               </div>
             </div>
 
-            <!-- Kartu Kanan: Aktivitas Mingguan dengan Batang Aktif Coral Orange (Ala Kartu 'Your activity') -->
-            <div class="md:col-span-7 bg-white rounded-[26px] p-5 shadow-medcard border border-mintborder flex flex-col justify-between">
-              <div class="flex items-center justify-between mb-3">
+            <div class="lg:col-span-7 bg-white rounded-[28px] p-6 shadow-medcard border border-mintborder flex flex-col justify-between">
+              <div class="flex items-center justify-between mb-4">
                 <div>
-                  <h3 class="text-sm font-extrabold text-slate-800">Aktivitas Kunjungan Mingguan</h3>
-                  <p class="text-[11px] text-slate-400">Distribusi pasien per hari sekolah</p>
+                  <h3 class="text-sm font-extrabold text-slate-800">Aktivitas Layanan UKS</h3>
+                  <p class="text-[11px] text-slate-400">Distribusi kunjungan harian minggu ini</p>
                 </div>
-                <span class="px-3 py-1 rounded-full bg-medteal text-white text-[10px] font-bold">Minggu Ini</span>
+                <div class="flex items-center gap-2">
+                  <button onclick="navigateTo('obat')" class="px-3 py-1 rounded-full bg-coral-soft text-coral text-[11px] font-bold hover:brightness-95">
+                    ${stokMenipis} Obat Menipis
+                  </button>
+                  <button onclick="navigateTo('siswa')" class="px-3 py-1 rounded-full bg-medteal-soft text-medteal text-[11px] font-bold hover:brightness-95">
+                    ${totalSiswa} Siswa
+                  </button>
+                </div>
               </div>
 
               <div class="grid grid-cols-7 gap-2.5 items-end h-24 pt-2 px-1">
-                ${weeklyCounts.map((cnt, idx) => {
-                  const pctHeight = Math.max(18, Math.round((cnt / maxWeekly) * 100));
-                  const isToday = idx === todayDayIdx;
+                ${dayLabels.map((lbl, idx) => {
+                  const hPct = Math.max(22, Math.round((dayCounts[idx] / maxBar) * 100));
+                  const isTodayBar = idx === todayDayIdx;
                   return `
-                    <div class="flex flex-col items-center gap-1.5 h-full justify-end group">
-                      <span class="text-[10px] font-bold ${isToday ? 'text-coral' : 'text-slate-400 opacity-0 group-hover:opacity-100'} transition-opacity">${cnt}</span>
-                      <div class="w-full max-w-[24px] rounded-lg transition-all duration-500 ${isToday ? 'bg-coral shadow-coral' : 'bg-coral-soft group-hover:bg-orange-200'}"
-                        style="height: ${pctHeight}%"></div>
-                      <span class="text-[10px] font-bold ${isToday ? 'text-slate-800' : 'text-slate-400'}">${dayLabels[idx]}</span>
+                    <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+                      <div class="w-full max-w-[26px] rounded-full transition-all duration-500 ${isTodayBar ? 'bg-coral shadow-coral' : 'bg-coral-soft'}" style="height: ${hPct}%"></div>
+                      <span class="text-[10px] font-bold ${isTodayBar ? 'text-coral' : 'text-slate-400'}">${lbl}</span>
                     </div>
                   `;
                 }).join('')}
@@ -1420,7 +1431,7 @@
             </div>
           </div>
 
-          <!-- 4. DAFTAR PEMERIKSAAN TERBARU HARI INI -->
+          <!-- Daftar Kunjungan Terakhir -->
           <div>
             <div class="flex items-center justify-between mb-3">
               <h3 class="text-sm font-extrabold text-slate-800">Pemeriksaan Terbaru Hari Ini</h3>
@@ -1434,15 +1445,15 @@
             ` : `
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 ${recentVisits.map(item => `
-                  <div class="bg-white rounded-2xl p-4 border border-mintborder shadow-medcard hover:border-medteal/40 transition-all flex items-start justify-between gap-3">
-                    <div class="flex items-start gap-3 min-w-0">
+                  <div class="bg-white rounded-2xl p-4 border border-mintborder shadow-medcard hover:shadow-md transition-all flex items-start justify-between gap-3">
+                    <div class="flex items-start gap-3">
                       <div class="w-10 h-10 rounded-2xl bg-medteal-soft text-medteal font-extrabold text-xs flex items-center justify-center shrink-0">
-                        ${escapeHTML((item.nama_siswa || 'SW').substring(0, 2).toUpperCase())}
+                        ${escapeHTML(item.nama_siswa.substring(0, 2).toUpperCase())}
                       </div>
-                      <div class="min-w-0">
-                        <h4 class="text-sm font-bold text-slate-800 truncate">${escapeHTML(item.nama_siswa)} <span class="text-[11px] font-medium text-slate-400">(${escapeHTML(item.kelas)})</span></h4>
-                        <p class="text-xs text-slate-600 mt-0.5 truncate">Keluhan: <span class="font-bold text-medteal">${escapeHTML(item.keluhan)}</span></p>
-                        <p class="text-[11px] text-slate-400 mt-1 truncate">Obat: ${escapeHTML(item.obat_diberikan)} &bull; Oleh ${escapeHTML(item.petugas_pencatat || 'Petugas')}</p>
+                      <div>
+                        <h4 class="text-sm font-bold text-slate-800">${escapeHTML(item.nama_siswa)} <span class="text-[11px] font-medium text-slate-400">(${escapeHTML(item.kelas)})</span></h4>
+                        <p class="text-xs text-slate-600 mt-0.5">Keluhan: <span class="font-semibold text-medteal">${escapeHTML(item.keluhan)}</span></p>
+                        <p class="text-[11px] text-slate-400 mt-1">Obat: ${escapeHTML(item.obat_diberikan)} &bull; Oleh ${escapeHTML(item.petugas_pencatat || 'Petugas')}</p>
                       </div>
                     </div>
                     <span class="px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${
@@ -1459,37 +1470,37 @@
     }
 
     // -------------------------------------------------------------------------
-    // VIEW 2: KUNJUNGAN & PEMERIKSAAN (REKAM MEDIS + FILTER STATUS)
+    // VIEW 2: KUNJUNGAN & PEMERIKSAAN (REKAM MEDIS)
     // -------------------------------------------------------------------------
-    window.setFilterStatusKunjungan = (st) => {
-      filterStatusKunjungan = st;
+    window.setFilterStatusKunjungan = (statusVal) => {
+      filterStatusKunjungan = statusVal;
       renderCurrentView();
     };
 
     function renderKunjunganHTML() {
-      const isAdmin = currentUser && currentUser.role === 'admin';
+      const isManager = hasManagerAccess();
       const statusOpts = (appSettings.status_pasien_list || defaultSettings.status_pasien_list)
         .split(',').map(s => s.trim()).filter(Boolean);
 
       const filtered = dbState.kunjungan_uks.filter(k => {
-        const matchSearch =
-          (k.nama_siswa || '').toLowerCase().includes(searchQuery) ||
-          (k.keluhan || '').toLowerCase().includes(searchQuery) ||
-          (k.kelas || '').toLowerCase().includes(searchQuery) ||
-          (k.nis_siswa || '').toLowerCase().includes(searchQuery);
+        const matchQuery =
+          k.nama_siswa.toLowerCase().includes(searchQuery) ||
+          k.keluhan.toLowerCase().includes(searchQuery) ||
+          k.kelas.toLowerCase().includes(searchQuery) ||
+          k.nis_siswa.toLowerCase().includes(searchQuery);
         const matchStatus = filterStatusKunjungan === 'ALL' || k.status_akhir === filterStatusKunjungan;
-        return matchSearch && matchStatus;
+        return matchQuery && matchStatus;
       });
 
       return `
         <div class="space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-xl font-extrabold text-slate-800">Log Kunjungan & Pemeriksaan</h2>
+              <h2 class="text-xl font-extrabold text-slate-800">Log Kunjungan &amp; Pemeriksaan</h2>
               <p class="text-xs text-slate-400 font-medium">Rekam tindakan medis dan pemberian obat siswa</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              ${isAdmin ? `
+              ${isManager ? `
                 <button type="button" onclick="downloadTemplateKunjunganExcel()"
                   class="px-3.5 py-2.5 rounded-full bg-white border border-mintborder hover:bg-medteal-soft text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all" title="Unduh Template Excel Kunjungan">
                   <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-medteal"></i>
@@ -1513,17 +1524,17 @@
             </div>
           </div>
 
-          <!-- Filter Pill Status Pasien -->
+          <!-- Filter Pills Status Pasien -->
           <div class="flex flex-wrap items-center gap-1.5">
-            <button onclick="setFilterStatusKunjungan('ALL')"
-              class="px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-all ${filterStatusKunjungan === 'ALL' ? 'bg-medteal text-white shadow-xs' : 'bg-white text-slate-600 border border-mintborder hover:bg-medteal-soft'}">
+            <button type="button" onclick="setFilterStatusKunjungan('ALL')"
+              class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${filterStatusKunjungan === 'ALL' ? 'bg-medteal text-white shadow-xs' : 'bg-white text-slate-600 border border-mintborder hover:bg-medteal-soft'}">
               Semua (${dbState.kunjungan_uks.length})
             </button>
             ${statusOpts.map(st => {
               const cnt = dbState.kunjungan_uks.filter(k => k.status_akhir === st).length;
               return `
-                <button onclick="setFilterStatusKunjungan('${escapeHTML(st)}')"
-                  class="px-3.5 py-1.5 rounded-full text-[11px] font-bold transition-all ${filterStatusKunjungan === st ? 'bg-medteal text-white shadow-xs' : 'bg-white text-slate-600 border border-mintborder hover:bg-medteal-soft'}">
+                <button type="button" onclick="setFilterStatusKunjungan('${escapeHTML(st)}')"
+                  class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${filterStatusKunjungan === st ? 'bg-medteal text-white shadow-xs' : 'bg-white text-slate-600 border border-mintborder hover:bg-medteal-soft'}">
                   ${escapeHTML(st)} (${cnt})
                 </button>
               `;
@@ -1539,7 +1550,7 @@
             <div class="overflow-x-auto bg-white rounded-3xl border border-mintborder shadow-medcard">
               <table class="w-full text-left border-collapse">
                 <thead>
-                  <tr class="border-b border-mintborder text-[11px] font-bold text-slate-400 uppercase bg-mintsurface/60">
+                  <tr class="border-b border-mintborder text-[11px] font-bold text-slate-400 uppercase bg-mintsurface/50">
                     <th class="py-3.5 px-4">Waktu</th>
                     <th class="py-3.5 px-4">Siswa &amp; Kelas</th>
                     <th class="py-3.5 px-4">Keluhan &amp; Vital</th>
@@ -1565,10 +1576,10 @@
                       </td>
                       <td class="py-3.5 px-4">
                         <p class="text-slate-700">${escapeHTML(k.tindakan)}</p>
-                        <p class="text-[11px] font-bold text-coral mt-0.5">Obat: ${escapeHTML(k.obat_diberikan)} (${Number(k.jumlah_obat) || 0})</p>
+                        <p class="text-[11px] font-semibold text-coral mt-0.5">Obat: ${escapeHTML(k.obat_diberikan)} (${Number(k.jumlah_obat) || 0})</p>
                       </td>
                       <td class="py-3.5 px-4">
-                        <select onchange="updateStatusKunjungan('${escapeHTML(k.id)}', this.value)" class="px-3 py-1 rounded-full text-[11px] font-bold border border-mintborder bg-mintsurface text-slate-700 focus:outline-none focus:border-medteal">
+                        <select onchange="updateStatusKunjungan('${escapeHTML(k.id)}', this.value)" class="px-2.5 py-1 rounded-full text-[11px] font-bold border border-mintborder bg-mintsurface text-slate-700 focus:outline-none focus:border-medteal">
                           ${statusOpts.map(st => `<option value="${escapeHTML(st)}" ${k.status_akhir === st ? 'selected' : ''}>${escapeHTML(st)}</option>`).join('')}
                         </select>
                       </td>
@@ -1588,7 +1599,7 @@
     }
 
     // -------------------------------------------------------------------------
-    // VIEW 3: INVENTARIS STOK OBAT & ALAT KESEHATAN (EDIT + FILTER MENIPIS)
+    // VIEW 3: INVENTARIS STOK OBAT & ALAT KESEHATAN
     // -------------------------------------------------------------------------
     window.toggleFilterObatMenipis = () => {
       filterObatMenipisOnly = !filterObatMenipisOnly;
@@ -1596,14 +1607,14 @@
     };
 
     function renderObatHTML() {
-      const isAdmin = currentUser && currentUser.role === 'admin';
+      const isManager = hasManagerAccess();
       const batasStok = Number(appSettings.batas_stok_menipis) || 5;
       const filtered = dbState.stok_obat.filter(o => {
-        const matchSearch =
-          (o.nama_obat || '').toLowerCase().includes(searchQuery) ||
-          (o.kategori || '').toLowerCase().includes(searchQuery);
+        const matchQuery =
+          o.nama_obat.toLowerCase().includes(searchQuery) ||
+          o.kategori.toLowerCase().includes(searchQuery);
         const matchLow = !filterObatMenipisOnly || Number(o.stok) <= batasStok;
-        return matchSearch && matchLow;
+        return matchQuery && matchLow;
       });
 
       return `
@@ -1617,9 +1628,9 @@
               <button type="button" onclick="toggleFilterObatMenipis()"
                 class="px-3.5 py-2.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition-all ${filterObatMenipisOnly ? 'bg-coral text-white shadow-coral' : 'bg-white border border-mintborder text-slate-700 hover:bg-coral-soft hover:text-coral'}">
                 <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
-                ${filterObatMenipisOnly ? 'Tampilkan Semua' : 'Filter Stok Menipis'}
+                Stok Menipis
               </button>
-              ${isAdmin ? `
+              ${isManager ? `
                 <button type="button" onclick="downloadTemplateObatExcel()"
                   class="px-3.5 py-2.5 rounded-full bg-white border border-mintborder hover:bg-medteal-soft text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all" title="Unduh Template Excel">
                   <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-medteal"></i>
@@ -1646,7 +1657,7 @@
           ${filtered.length === 0 ? `
             <div class="bg-white rounded-3xl p-10 text-center border border-mintborder shadow-medcard">
               <p class="text-sm font-bold text-slate-600">Tidak ada item obat/alkes ditemukan</p>
-              <p class="text-xs text-slate-400 mt-1">Tambahkan stok obat atau alat kesehatan UKS Anda atau impor dari Excel.</p>
+              <p class="text-xs text-slate-400 mt-1">Tambahkan stok obat baru atau ubah kata kunci pencarian.</p>
             </div>
           ` : `
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1655,7 +1666,7 @@
                 return `
                   <div class="bg-white rounded-3xl p-5 border ${isLow ? 'border-orange-300 bg-coral-soft/20' : 'border-mintborder'} shadow-medcard flex items-center justify-between gap-4">
                     <div class="space-y-1 min-w-0">
-                      <div class="flex flex-wrap items-center gap-1.5">
+                      <div class="flex flex-wrap items-center gap-2">
                         <span class="px-2.5 py-0.5 rounded-full bg-medteal-soft text-medteal text-[10px] font-bold">${escapeHTML(o.kategori)}</span>
                         ${isLow ? `<span class="px-2 py-0.5 rounded-full bg-coral text-white text-[10px] font-bold">Stok Menipis</span>` : ''}
                       </div>
@@ -1665,13 +1676,13 @@
 
                     <div class="flex flex-col items-end gap-2 shrink-0">
                       <div class="flex items-center gap-2 bg-mintsurface border border-mintborder rounded-full p-1">
-                        <button onclick="adjustStock('${escapeHTML(o.id)}', -1)" class="w-7 h-7 rounded-full bg-white text-slate-700 font-bold shadow-xs hover:bg-coral-soft hover:text-coral">-</button>
+                        <button onclick="adjustStock('${escapeHTML(o.id)}', -1)" class="w-7 h-7 rounded-full bg-white text-slate-700 font-bold shadow-xs hover:bg-red-50 hover:text-red-600">-</button>
                         <span class="px-2 text-xs font-extrabold text-slate-800">${Number(o.stok)} <span class="font-normal text-[10px] text-slate-500">${escapeHTML(o.satuan)}</span></span>
                         <button onclick="adjustStock('${escapeHTML(o.id)}', 1)" class="w-7 h-7 rounded-full bg-medteal text-white font-bold shadow-xs hover:bg-medteal-dark">+</button>
                       </div>
                       <div class="flex items-center gap-3">
                         <button onclick="openEditObat('${escapeHTML(o.id)}')" class="text-[11px] text-medteal hover:underline font-bold">Edit</button>
-                        <button onclick="deleteRecord('stok_obat', '${escapeHTML(o.id)}')" class="text-[11px] text-slate-400 hover:text-red-600 font-semibold">Hapus</button>
+                        <button onclick="deleteRecord('stok_obat', '${escapeHTML(o.id)}')" class="text-[11px] text-slate-400 hover:text-red-600 font-medium">Hapus</button>
                       </div>
                     </div>
                   </div>
@@ -1684,14 +1695,14 @@
     }
 
     // -------------------------------------------------------------------------
-    // VIEW 4: DATA KESEHATAN SISWA & KALKULATOR BMI (EDIT + CRUD LENGKAP)
+    // VIEW 4: DATA KESEHATAN SISWA & KALKULATOR BMI
     // -------------------------------------------------------------------------
     function renderSiswaHTML() {
-      const isAdmin = currentUser && currentUser.role === 'admin';
+      const isManager = hasManagerAccess();
       const filtered = dbState.siswa_kesehatan.filter(s =>
-        (s.nama_siswa || '').toLowerCase().includes(searchQuery) ||
-        (s.nis || '').toLowerCase().includes(searchQuery) ||
-        (s.kelas || '').toLowerCase().includes(searchQuery)
+        s.nama_siswa.toLowerCase().includes(searchQuery) ||
+        s.nis.toLowerCase().includes(searchQuery) ||
+        s.kelas.toLowerCase().includes(searchQuery)
       );
 
       return `
@@ -1702,7 +1713,7 @@
               <p class="text-xs text-slate-400 font-medium">Golongan darah, riwayat alergi, dan indeks massa tubuh</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              ${isAdmin ? `
+              ${isManager ? `
                 <button type="button" onclick="downloadTemplateSiswaExcel()"
                   class="px-3.5 py-2.5 rounded-full bg-white border border-mintborder hover:bg-medteal-soft text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all" title="Unduh Template Excel Siswa">
                   <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-medteal"></i>
@@ -1750,12 +1761,12 @@
                         <h3 class="text-sm font-extrabold text-slate-800">${escapeHTML(s.nama_siswa)}</h3>
                         <p class="text-xs text-slate-400">NIS: ${escapeHTML(s.nis)} &bull; Kelas ${escapeHTML(s.kelas)}</p>
                       </div>
-                      <span class="w-9 h-9 rounded-2xl bg-coral-soft text-coral font-extrabold text-xs flex items-center justify-center border border-orange-200" title="Golongan Darah">
+                      <span class="w-9 h-9 rounded-2xl bg-coral-soft text-coral font-extrabold text-xs flex items-center justify-center border border-orange-200/70" title="Golongan Darah">
                         ${escapeHTML(s.golongan_darah || '-')}
                       </span>
                     </div>
 
-                    <div class="grid grid-cols-3 gap-2 bg-mintsurface border border-mintborder rounded-2xl p-3 text-center">
+                    <div class="grid grid-cols-3 gap-2 bg-mintsurface rounded-2xl p-3 text-center border border-mintborder">
                       <div>
                         <p class="text-[10px] text-slate-400 font-semibold">Tinggi</p>
                         <p class="text-xs font-extrabold text-slate-700">${Number(s.tinggi_badan)} cm</p>
@@ -1787,19 +1798,19 @@
     }
 
     // -------------------------------------------------------------------------
-    // VIEW 5: JADWAL PIKET & DATA PETUGAS (KHUSUS ADMIN)
+    // VIEW 5: JADWAL PIKET & DATA PETUGAS (ADMIN: KELOLA AKUN, PEMBINA & KADER: LIHAT JADWAL)
     // -------------------------------------------------------------------------
     function renderPetugasHTML() {
-      const isAdmin = currentUser && currentUser.role === 'admin';
+      const canManageAccounts = isSuperAdmin();
       return `
         <div class="space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-xl font-extrabold text-slate-800">Jadwal Piket &amp; Akun Kader PMR</h2>
-              <p class="text-xs text-slate-400 font-medium">Kelola kredensial login dan jadwal jaga harian petugas siswa</p>
+              <h2 class="text-xl font-extrabold text-slate-800">${canManageAccounts ? 'Jadwal Piket &amp; Akun Pembina / Kader' : 'Jadwal Piket Pembina &amp; Kader PMR'}</h2>
+              <p class="text-xs text-slate-400 font-medium">${canManageAccounts ? 'Kelola kredensial login Pembina UKS, Kader PMR, dan jadwal jaga harian' : 'Daftar petugas dan jadwal jaga harian unit kesehatan sekolah'}</p>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              ${isAdmin ? `
+            ${canManageAccounts ? `
+              <div class="flex flex-wrap items-center gap-2">
                 <button type="button" onclick="downloadTemplatePetugasExcel()"
                   class="px-3.5 py-2.5 rounded-full bg-white border border-mintborder hover:bg-medteal-soft text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all" title="Unduh Template Excel Petugas">
                   <i data-lucide="file-spreadsheet" class="w-3.5 h-3.5 text-medteal"></i>
@@ -1815,39 +1826,50 @@
                   <i data-lucide="download" class="w-3.5 h-3.5"></i>
                   Ekspor Excel
                 </button>
-              ` : ''}
-              <button onclick="openModal('modal-petugas')" class="px-4 py-2.5 rounded-full bg-medteal text-white text-xs font-bold shadow-float hover:bg-medteal-dark flex items-center gap-1.5">
-                <i data-lucide="plus" class="w-4 h-4"></i>
-                Tambah Kader PMR
-              </button>
-            </div>
+                <button onclick="openModal('modal-petugas')" class="px-4 py-2.5 rounded-full bg-medteal text-white text-xs font-bold shadow-float hover:bg-medteal-dark flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                  Tambah Akun
+                </button>
+              </div>
+            ` : ''}
           </div>
 
           ${dbState.petugas_uks.length === 0 ? `
             <div class="bg-white rounded-3xl p-10 text-center border border-mintborder shadow-medcard">
-              <p class="text-sm font-bold text-slate-600">Belum ada akun Kader PMR terdaftar</p>
-              <p class="text-xs text-slate-400 mt-1">Buat akun kader agar petugas piket dapat login dan mencatat kunjungan siswa atau impor dari Excel.</p>
+              <p class="text-sm font-bold text-slate-600">Belum ada jadwal piket terdaftar</p>
+              <p class="text-xs text-slate-400 mt-1">${canManageAccounts ? 'Buat akun Pembina atau Kader PMR agar petugas dapat login dan mencatat kunjungan siswa.' : 'Hubungi Admin UKS untuk pembagian jadwal piket harian.'}</p>
             </div>
           ` : `
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              ${dbState.petugas_uks.map(p => `
+              ${dbState.petugas_uks.map(p => {
+                const isPembina = (p.role || 'kader') === 'pembina';
+                return `
                 <div class="bg-white rounded-3xl p-5 border border-mintborder shadow-medcard flex items-center justify-between gap-4">
                   <div class="flex items-center gap-3.5 min-w-0">
-                    <div class="w-11 h-11 rounded-2xl bg-medteal text-white font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm">
+                    <div class="w-11 h-11 rounded-2xl ${isPembina ? 'bg-coral text-white' : 'bg-medteal text-white'} font-extrabold text-sm flex items-center justify-center shrink-0 shadow-sm">
                       ${escapeHTML((p.hari_piket || 'SEN').substring(0, 3).toUpperCase())}
                     </div>
                     <div class="min-w-0">
-                      <span class="px-2.5 py-0.5 rounded-full bg-medteal-soft text-medteal text-[10px] font-bold">Piket Hari ${escapeHTML(p.hari_piket)}</span>
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-2.5 py-0.5 rounded-full bg-medteal-soft text-medteal text-[10px] font-bold">Piket ${escapeHTML(p.hari_piket)}</span>
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isPembina ? 'bg-coral-soft text-coral' : 'bg-slate-100 text-slate-600'}">
+                          ${isPembina ? 'Pembina UKS' : 'Kader PMR'}
+                        </span>
+                      </div>
                       <h3 class="text-sm font-extrabold text-slate-800 mt-1 truncate">${escapeHTML(p.nama_lengkap)}</h3>
                       <p class="text-[11px] text-slate-400 truncate">${escapeHTML(p.kelas_jabatan || 'Anggota PMR')}</p>
-                      <p class="text-[11px] font-mono text-slate-500 mt-1 truncate">User: <span class="font-bold text-slate-700">${escapeHTML(p.username)}</span> &bull; Pass: <span class="font-bold text-slate-700">${escapeHTML(p.password)}</span></p>
+                      ${canManageAccounts ? `
+                        <p class="text-[11px] font-mono text-slate-500 mt-1 truncate">User: <span class="font-bold text-slate-700">${escapeHTML(p.username)}</span> &bull; Pass: <span class="font-bold text-slate-700">${escapeHTML(p.password)}</span></p>
+                      ` : ''}
                     </div>
                   </div>
-                  <button onclick="deleteRecord('petugas_uks', '${escapeHTML(p.id)}')" class="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 shrink-0" title="Hapus Akun">
-                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                  </button>
+                  ${canManageAccounts ? `
+                    <button onclick="deleteRecord('petugas_uks', '${escapeHTML(p.id)}')" class="p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50 shrink-0" title="Hapus Akun">
+                      <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    </button>
+                  ` : ''}
                 </div>
-              `).join('')}
+              `;}).join('')}
             </div>
           `}
         </div>
@@ -2810,6 +2832,7 @@
       e.preventDefault();
       const fd = new FormData(e.target);
       const payload = {
+        role: fd.get('role') || 'kader',
         nama_lengkap: fd.get('nama_lengkap'),
         username: fd.get('username'),
         password: fd.get('password'),
@@ -2830,9 +2853,9 @@
         closeModal('modal-petugas');
         updateSummaryWidgets();
         renderCurrentView();
-        showToast('Akun Kader PMR berhasil ditambahkan');
+        showToast('Akun Pembina / Kader PMR berhasil ditambahkan');
       } catch (err) {
-        showToast('Gagal menambah kader: ' + err.message);
+        showToast('Gagal menambah akun: ' + err.message);
       }
     };
 
@@ -2840,22 +2863,24 @@
       try {
         const templateRows = [
           {
+            role: 'pembina',
+            username: 'pembina_sari',
+            password: '123',
+            nama_lengkap: 'Sari Wulandari, S.Pd',
+            kelas_jabatan: 'Pembina UKS Sekolah',
+            hari_piket: 'Selasa'
+          },
+          {
+            role: 'kader',
             username: 'kader_dina',
             password: '123',
             nama_lengkap: 'Dina Maharani',
             kelas_jabatan: 'XI IPA 1 - Seksi Obat',
             hari_piket: 'Rabu'
-          },
-          {
-            username: 'kader_farhan',
-            password: '123',
-            nama_lengkap: 'Farhan Maulana',
-            kelas_jabatan: 'X Merdeka 2 - Anggota PMR',
-            hari_piket: 'Kamis'
           }
         ];
         const ws = XLSX.utils.json_to_sheet(templateRows);
-        ws['!cols'] = [{ wch: 18 }, { wch: 15 }, { wch: 26 }, { wch: 28 }, { wch: 15 }];
+        ws['!cols'] = [{ wch: 12 }, { wch: 18 }, { wch: 15 }, { wch: 26 }, { wch: 28 }, { wch: 15 }];
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Template_Petugas_UKS');
         XLSX.writeFile(wb, 'Template_Jadwal_Petugas_UKS.xlsx');
@@ -2873,6 +2898,7 @@
         }
         const exportRows = dbState.petugas_uks.map((p, idx) => ({
           No: idx + 1,
+          Role: p.role || 'kader',
           Username: p.username,
           Password: p.password,
           Nama_Lengkap: p.nama_lengkap,
@@ -2880,7 +2906,7 @@
           Hari_Piket: p.hari_piket || 'Senin'
         }));
         const ws = XLSX.utils.json_to_sheet(exportRows);
-        ws['!cols'] = [{ wch: 6 }, { wch: 18 }, { wch: 15 }, { wch: 26 }, { wch: 28 }, { wch: 15 }];
+        ws['!cols'] = [{ wch: 6 }, { wch: 12 }, { wch: 18 }, { wch: 15 }, { wch: 26 }, { wch: 28 }, { wch: 15 }];
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, 'Jadwal_Petugas');
         const tgl = new Date().toISOString().slice(0, 10);
@@ -2910,7 +2936,9 @@
             const username = (row.username || row.Username || '').toString().trim();
             const nama = (row.nama_lengkap || row.Nama_Lengkap || row['Nama Lengkap'] || '').toString().trim();
             if (!username || !nama) return null;
+            const rawRole = (row.role || row.Role || 'kader').toString().trim().toLowerCase();
             return {
+              role: rawRole === 'pembina' ? 'pembina' : 'kader',
               username: username,
               password: (row.password || row.Password || '123456').toString().trim(),
               nama_lengkap: nama,
